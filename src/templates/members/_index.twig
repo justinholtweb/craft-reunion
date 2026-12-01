@@ -1,0 +1,112 @@
+{% extends '_layouts/cp' %}
+{% import '_includes/forms' as forms %}
+{% set selectedSubnavItem = 'members' %}
+{% set title = 'Members'|t('reunion') %}
+
+{% block content %}
+    <form method="get" accept-charset="UTF-8" class="flex reunion-search">
+        {{ forms.text({ name: 'q', value: q, placeholder: 'Find a member by name or email'|t('reunion') }) }}
+        <button type="submit" class="btn">{{ 'Search'|t('app') }}</button>
+    </form>
+
+    {% if found is not null %}
+        <h2>{{ 'Results'|t('reunion') }}</h2>
+        {% if found is empty %}
+            <p class="light">{{ 'No members found.'|t('reunion') }}</p>
+        {% else %}
+            <form method="post" accept-charset="UTF-8">
+                {{ csrfInput() }}
+                {{ redirectInput('reunion/members?q=' ~ q|url_encode) }}
+                <table class="data fullwidth">
+                    <thead><tr>
+                        <th scope="col">{{ 'Member'|t('reunion') }}</th>
+                        <th scope="col">{{ 'Posts'|t('reunion') }}</th>
+                        <th scope="col">{{ 'Trust'|t('reunion') }}</th>
+                        <th scope="col"></th>
+                    </tr></thead>
+                    <tbody>
+                        {% for member in found %}
+                            {% set row = craft.reunion.member(member) %}
+                            <tr>
+                                <th scope="row">{{ member.username }} <span class="light">{{ member.email }}</span></th>
+                                <td>{{ row.postCount ?? 0 }}</td>
+                                <td>
+                                    {{ craft.reunion.trustLabel(row.trust ?? 1) }}
+                                    {% if canSetTrust %}
+                                        {% for level in 0..3 %}
+                                            <button type="button" class="btn small formsubmit" data-action="reunion/moderate/trust" data-params="{{ {userId: member.id, level: level}|json_encode }}">{{ level }}</button>
+                                        {% endfor %}
+                                        <button type="button" class="btn small formsubmit" data-action="reunion/moderate/trust" data-params="{{ {userId: member.id, level: ''}|json_encode }}">{{ 'Auto'|t('reunion') }}</button>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if member.admin %}
+                                        <span class="light">{{ 'Admin'|t('app') }}</span>
+                                    {% elseif row.banned ?? false %}
+                                        <button type="button" class="btn small formsubmit" data-action="reunion/moderate/unban" data-params="{{ {userId: member.id}|json_encode }}">{{ 'Lift ban'|t('reunion') }}</button>
+                                    {% else %}
+                                        <button type="button" class="btn small formsubmit" data-action="reunion/moderate/ban" data-params="{{ {userId: member.id}|json_encode }}" data-confirm="{{ 'Ban {name} from posting?'|t('reunion', { name: member.username }) }}">{{ 'Ban'|t('reunion') }}</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    <h2>{{ 'Banned'|t('reunion') }}</h2>
+    {% if bans is empty %}
+        <p class="light">{{ 'Nobody is banned.'|t('reunion') }}</p>
+    {% else %}
+        <form method="post" accept-charset="UTF-8">
+            {{ csrfInput() }}
+            {{ redirectInput('reunion/members') }}
+            <table class="data fullwidth">
+                <thead><tr>
+                    <th scope="col">{{ 'Member'|t('reunion') }}</th>
+                    <th scope="col">{{ 'Reason'|t('reunion') }}</th>
+                    <th scope="col">{{ 'Until'|t('reunion') }}</th>
+                    <th scope="col"></th>
+                </tr></thead>
+                <tbody>
+                    {% for ban in bans %}
+                        {% set u = banUsers[ban.userId] ?? null %}
+                        <tr>
+                            <th scope="row">{{ u ? u.username : ban.userId }}</th>
+                            <td>{{ ban.reason }}</td>
+                            <td>{{ ban.expiresAt ? ban.expiresAt|datetime('short') : 'Indefinitely'|t('reunion') }}</td>
+                            <td><button type="button" class="btn small formsubmit" data-action="reunion/moderate/unban" data-params="{{ {userId: ban.userId}|json_encode }}">{{ 'Lift ban'|t('reunion') }}</button></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </form>
+    {% endif %}
+
+    <h2>{{ 'Most active'|t('reunion') }}</h2>
+    {% if top is empty %}
+        <p class="light">{{ 'Nobody has posted yet.'|t('reunion') }}</p>
+    {% else %}
+        <table class="data fullwidth">
+            <thead><tr>
+                <th scope="col">{{ 'Member'|t('reunion') }}</th>
+                <th scope="col">{{ 'Posts'|t('reunion') }}</th>
+                <th scope="col">{{ 'Topics'|t('reunion') }}</th>
+                <th scope="col">{{ 'Last post'|t('reunion') }}</th>
+            </tr></thead>
+            <tbody>
+                {% for row in top %}
+                    {% set u = topUsers[row.id] ?? null %}
+                    <tr>
+                        <th scope="row">{{ u ? u.username : row.id }}</th>
+                        <td>{{ row.postCount }}</td>
+                        <td>{{ row.topicCount }}</td>
+                        <td>{{ row.lastPostAt ? row.lastPostAt|datetime('short') : '' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

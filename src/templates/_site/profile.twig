@@ -1,0 +1,117 @@
+{% set pageTitle = member.friendlyName %}
+<div class="reunion-profile">
+    {{ craft.reunion.avatar(member, 96) }}
+    <div>
+        <h1 class="reunion-title">{{ member.friendlyName }}</h1>
+        <p class="reunion-muted">
+            @{{ member.username }}
+            · {{ 'Joined {date}'|t('reunion', { date: member.dateCreated|date('medium') }) }}
+            · {{ '{n} posts'|t('reunion', { n: (stats.postCount ?? 0)|number }) }}
+            · {{ '{n} topics'|t('reunion', { n: (stats.topicCount ?? 0)|number }) }}
+            {% if craft.reunion.allows('trustLevels') %} · {{ craft.reunion.trustLabel(trust) }}{% endif %}
+            {% if banned %} · <span class="reunion-badge reunion-badge--bad">{{ 'Banned'|t('reunion') }}</span>{% endif %}
+        </p>
+        <p>
+            {% if memberzUrl %}<a class="reunion-button" href="{{ memberzUrl }}">{{ 'Full profile'|t('reunion') }}</a>{% endif %}
+            {% if canMessage %}
+                <form method="post" class="reunion-inline reunion-message">
+                    {{ csrfInput() }}{{ actionInput('pigeon/threads/start') }}
+                    {{ hiddenInput('type', 'direct') }}{{ hiddenInput('recipients', member.id) }}
+                    <label class="reunion-sr" for="reunion-pm">{{ 'Message'|t('reunion') }}</label>
+                    <input type="text" id="reunion-pm" name="body" required placeholder="{{ 'Send {name} a private message'|t('reunion', { name: member.friendlyName }) }}">
+                    <button type="submit" class="reunion-button">{{ 'Send'|t('reunion') }}</button>
+                </form>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+{% if canBan and not banned %}
+    <form method="post" class="reunion-inline">
+        {{ csrfInput() }}{{ actionInput('reunion/moderate/ban') }}{{ hiddenInput('userId', member.id) }}
+        <input type="number" name="days" min="0" value="7" aria-label="{{ 'Days (0 = indefinitely)'|t('reunion') }}">
+        <button type="submit" class="reunion-button" data-reunion-confirm="{{ 'Ban this member from posting?'|t('reunion') }}">{{ 'Ban from posting'|t('reunion') }}</button>
+    </form>
+{% elseif canBan and banned %}
+    <form method="post" class="reunion-inline">
+        {{ csrfInput() }}{{ actionInput('reunion/moderate/unban') }}{{ hiddenInput('userId', member.id) }}
+        <button type="submit" class="reunion-button">{{ 'Lift ban'|t('reunion') }}</button>
+    </form>
+{% endif %}
+
+<div class="reunion-columns">
+    <section>
+        <h2>{{ 'Recent posts'|t('reunion') }}</h2>
+        <ul class="reunion-list">
+            {% for post in posts %}
+                <li class="reunion-search-hit">
+                    <a href="{{ post.url }}">{{ post.topic.title ?? '' }}</a>
+                    <p class="reunion-muted">{{ post.excerpt(180) }}</p>
+                </li>
+            {% else %}
+                <li class="reunion-empty">{{ 'No posts yet.'|t('reunion') }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    <section>
+        <h2>{{ 'Topics started'|t('reunion') }}</h2>
+        <ul class="reunion-list">
+            {% for topic in topics %}
+                {{ craft.reunion.render('_topic-row', { topic: topic, unread: false, showForum: true }) }}
+            {% else %}
+                <li class="reunion-empty">{{ 'No topics yet.'|t('reunion') }}</li>
+            {% endfor %}
+        </ul>
+        {% if favourites is not empty %}
+            <h2>{{ 'Favourites'|t('reunion') }}</h2>
+            <ul class="reunion-list">
+                {% for topic in favourites %}{{ craft.reunion.render('_topic-row', { topic: topic, unread: false, showForum: true }) }}{% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+</div>
+
+{% if isSelf %}
+    <section class="reunion-settings">
+        <h2>{{ 'Following'|t('reunion') }}</h2>
+        {% if subscribedForums is empty and subscribedTopics is empty %}
+            <p class="reunion-muted">{{ 'You’re not following anything yet.'|t('reunion') }}</p>
+        {% else %}
+            <ul class="reunion-list">
+                {% for forum in subscribedForums %}
+                    <li class="reunion-follow">
+                        <a href="{{ forum.url }}">{{ forum.name }}</a>
+                        <form method="post" class="reunion-inline">{{ csrfInput() }}{{ actionInput('reunion/post/subscribe') }}{{ hiddenInput('forumId', forum.id) }}{{ hiddenInput('on', 0) }}<button type="submit" class="reunion-link">{{ 'Unfollow'|t('reunion') }}</button></form>
+                    </li>
+                {% endfor %}
+                {% for topic in subscribedTopics %}
+                    <li class="reunion-follow">
+                        <a href="{{ topic.url }}">{{ topic.title }}</a>
+                        <form method="post" class="reunion-inline">{{ csrfInput() }}{{ actionInput('reunion/post/subscribe') }}{{ hiddenInput('topicId', topic.id) }}{{ hiddenInput('on', 0) }}<button type="submit" class="reunion-link">{{ 'Unfollow'|t('reunion') }}</button></form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <h2>{{ 'Your forum settings'|t('reunion') }}</h2>
+        <form method="post" class="reunion-form">
+            {{ csrfInput() }}{{ actionInput('reunion/post/preferences') }}
+            <div class="reunion-field">
+                <label for="reunion-signature">{{ 'Signature'|t('reunion') }}</label>
+                <textarea id="reunion-signature" name="signature" rows="2" maxlength="500">{{ stats.signature ?? '' }}</textarea>
+                <p class="reunion-hint">{{ 'Plain text, shown under your posts.'|t('reunion') }}</p>
+            </div>
+            {% if craft.reunion.allows('digests') %}
+                <div class="reunion-field">
+                    <label for="reunion-digest">{{ 'Email me about what I follow'|t('reunion') }}</label>
+                    <select id="reunion-digest" name="digest">
+                        <option value=""{{ not stats.digest ? ' selected' }}>{{ 'As it happens'|t('reunion') }}</option>
+                        <option value="daily"{{ stats.digest == 'daily' ? ' selected' }}>{{ 'Once a day'|t('reunion') }}</option>
+                        <option value="weekly"{{ stats.digest == 'weekly' ? ' selected' }}>{{ 'Once a week'|t('reunion') }}</option>
+                    </select>
+                </div>
+            {% endif %}
+            <button type="submit" class="reunion-button reunion-button--primary">{{ 'Save'|t('reunion') }}</button>
+        </form>
+    </section>
+{% endif %}

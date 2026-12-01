@@ -1,0 +1,47 @@
+{#
+ # The page shell. To use your own site layout, copy this file to `templates/reunion/_layout.twig`
+ # and make it:
+ #
+ #     {% extends '_layout' %}
+ #     {% block content %}{{ content }}{% endblock %}
+ #
+ # Every page is rendered first and handed in as `content`, so overriding this file changes the
+ # chrome of every forum page and nothing else.
+ #}
+{% do craft.reunion.registerAssets() %}
+<!DOCTYPE html>
+<html lang="{{ craft.app.language }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ (pageTitle ?? 'Forums'|t('reunion')) }} – {{ siteName }}</title>
+    {% if noindex ?? false %}<meta name="robots" content="noindex">{% endif %}
+    {{ head() }}
+</head>
+<body class="reunion-page">
+{{ beginBody() }}
+<div class="reunion">
+    <header class="reunion-header">
+        <a class="reunion-brand" href="{{ craft.reunion.url() }}">{{ 'Forums'|t('reunion') }}</a>
+        <form class="reunion-header__search" action="{{ craft.reunion.url('search') }}" method="get" role="search">
+            <label class="reunion-sr" for="reunion-q">{{ 'Search the forums'|t('reunion') }}</label>
+            <input type="search" id="reunion-q" name="q" placeholder="{{ 'Search'|t('reunion') }}" value="{{ q ?? '' }}">
+        </form>
+        <nav class="reunion-header__me">
+            {% if currentUser %}
+                <a href="{{ craft.reunion.profileUrl(currentUser) }}">{{ craft.reunion.avatar(currentUser, 24) }} {{ currentUser.username }}</a>
+            {% else %}
+                <a href="{{ loginUrl }}">{{ 'Sign in'|t('reunion') }}</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {{ craft.reunion.render('_flash') }}
+
+    <main class="reunion-main" id="reunion-main">
+        {{ content }}
+    </main>
+</div>
+{{ endBody() }}
+</body>
+</html>

@@ -1,0 +1,26 @@
+{# One forum in a list: name, description, sub-forums, counts, last post. #}
+<li class="reunion-forum-row">
+    <div class="reunion-forum-row__main">
+        <a class="reunion-forum-row__name" href="{{ forum.url }}">{{ forum.name }}</a>
+        {% if forum.isClosed %}<span class="reunion-badge">{{ 'Closed'|t('reunion') }}</span>{% endif %}
+        {% if forum.readAccess != 'public' %}<span class="reunion-badge">{{ forum.readAccess == 'members' ? 'Members'|t('reunion') : 'Private'|t('reunion') }}</span>{% endif %}
+        {% if forum.description %}<p class="reunion-muted">{{ forum.description }}</p>{% endif %}
+        {% set subs = forum.visibleChildren %}
+        {% if subs is not empty %}
+            <p class="reunion-forum-row__subs">{% for sub in subs %}<a href="{{ sub.url }}">{{ sub.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+        {% endif %}
+    </div>
+    <div class="reunion-forum-row__counts">
+        <span><strong>{{ forum.topicCount|number }}</strong> {{ 'topics'|t('reunion') }}</span>
+        <span><strong>{{ forum.postCount|number }}</strong> {{ 'posts'|t('reunion') }}</span>
+    </div>
+    <div class="reunion-forum-row__last">
+        {% set lastTopic = forum.lastTopicId ? craft.reunion.topics({ id: forum.lastTopicId }).one() : null %}
+        {% if lastTopic %}
+            <a href="{{ lastTopic.url }}?unread=1">{{ lastTopic.title }}</a>
+            <span class="reunion-muted">{{ forum.lastPostAt|timestamp('short') }}</span>
+        {% else %}
+            <span class="reunion-muted">{{ 'No posts yet'|t('reunion') }}</span>
+        {% endif %}
+    </div>
+</li>

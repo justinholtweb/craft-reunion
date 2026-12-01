@@ -1,0 +1,46 @@
+{% extends '_layouts/cp' %}
+{% set selectedSubnavItem = 'analytics' %}
+{% set title = 'Analytics'|t('reunion') %}
+
+{% block content %}
+    {% if not available %}
+        {% include 'reunion/_partials/pro' with { feature: 'Posts per day, active members, unanswered topics, median time to first reply and the busiest forums.'|t('reunion') } only %}
+    {% else %}
+        <div class="flex reunion-range">
+            {% for d in [7, 30, 90] %}
+                <a class="btn small {{ d == days ? 'active' }}" href="{{ url('reunion/analytics', { days: d }) }}">{{ '{n} days'|t('reunion', { n: d }) }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="reunion-stats">
+            <div class="pane"><div class="reunion-stat">{{ stats.posts|number }}</div><div class="light">{{ 'Posts'|t('reunion') }}</div></div>
+            <div class="pane"><div class="reunion-stat">{{ stats.newTopics|number }}</div><div class="light">{{ 'New topics'|t('reunion') }}</div></div>
+            <div class="pane"><div class="reunion-stat">{{ stats.activeMembers|number }}</div><div class="light">{{ 'Active members'|t('reunion') }}</div></div>
+            <div class="pane"><div class="reunion-stat">{{ stats.unanswered|number }}</div><div class="light">{{ 'Unanswered topics'|t('reunion') }}</div></div>
+            <div class="pane"><div class="reunion-stat">{{ stats.medianFirstReplyMinutes is null ? '—' : stats.medianFirstReplyMinutes ~ ' min' }}</div><div class="light">{{ 'Median first reply'|t('reunion') }}</div></div>
+            <div class="pane"><div class="reunion-stat">{{ stats.held|number }}</div><div class="light">{{ 'Awaiting review'|t('reunion') }}</div></div>
+        </div>
+
+        <h2>{{ 'Posts per day'|t('reunion') }}</h2>
+        <div class="reunion-bars" role="img" aria-label="{{ 'Posts per day'|t('reunion') }}">
+            {% for day, n in stats.perDay %}
+                <div class="reunion-bar" title="{{ day }}: {{ n }}"><span class="reunion-bar__fill reunion-h-{{ (n * 20 / stats.maxPerDay)|round }}"></span></div>
+            {% endfor %}
+        </div>
+
+        <div class="reunion-two">
+            <div>
+                <h2>{{ 'Busiest forums'|t('reunion') }}</h2>
+                <table class="data fullwidth"><tbody>
+                    {% for row in stats.topForums %}<tr><th scope="row">{{ row.forum.name }}</th><td>{{ row.posts|number }}</td></tr>{% else %}<tr><td class="light">{{ 'No posts in this period.'|t('reunion') }}</td></tr>{% endfor %}
+                </tbody></table>
+            </div>
+            <div>
+                <h2>{{ 'Busiest topics'|t('reunion') }}</h2>
+                <table class="data fullwidth"><tbody>
+                    {% for topic in stats.topTopics %}<tr><th scope="row"><a href="{{ topic.cpEditUrl }}">{{ topic.title }}</a></th><td>{{ topic.postCount|number }}</td></tr>{% else %}<tr><td class="light">{{ 'No activity in this period.'|t('reunion') }}</td></tr>{% endfor %}
+                </tbody></table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

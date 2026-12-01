@@ -1,0 +1,181 @@
+/*
+ * Reunion's default theme. Plain CSS, no build step. Every colour and size is a custom property on
+ * `.reunion`, so a site can restyle it by overriding a handful of variables rather than rules.
+ */
+.reunion {
+    --r-bg: #ffffff;
+    --r-surface: #f7f6f3;
+    --r-border: #e4e1da;
+    --r-text: #1f1d1a;
+    --r-muted: #6b665d;
+    --r-accent: #2f5d8a;
+    --r-accent-ink: #ffffff;
+    --r-ok: #2e7d4f;
+    --r-warn: #a36200;
+    --r-bad: #b3261e;
+    --r-radius: 8px;
+    --r-gap: 16px;
+    --r-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --r-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 16px 48px;
+    font-family: var(--r-font);
+    color: var(--r-text);
+    background: var(--r-bg);
+    line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+    .reunion {
+        --r-bg: #16171a;
+        --r-surface: #1f2125;
+        --r-border: #33363c;
+        --r-text: #ebe9e4;
+        --r-muted: #a19c92;
+        --r-accent: #7fb0e0;
+        --r-accent-ink: #0d1520;
+        --r-ok: #6cc18f;
+        --r-warn: #e5a54b;
+        --r-bad: #f08a80;
+    }
+}
+
+body.reunion-page { margin: 0; background: var(--r-bg, #fff); }
+@media (prefers-color-scheme: dark) { body.reunion-page { background: #16171a; } }
+
+.reunion a { color: var(--r-accent); }
+.reunion-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.reunion-muted { color: var(--r-muted); font-size: .875em; margin: 2px 0 0; }
+
+/* Header */
+.reunion-header { display: flex; align-items: center; gap: var(--r-gap); padding: 16px 0; border-bottom: 1px solid var(--r-border); margin-bottom: 20px; flex-wrap: wrap; }
+.reunion-brand { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--r-text) !important; }
+.reunion-header__search { flex: 1; min-width: 160px; }
+.reunion-header__search input { width: 100%; max-width: 360px; }
+.reunion-header__me a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+
+/* Type */
+.reunion-title { font-size: 1.6rem; line-height: 1.25; margin: 0 0 4px; }
+.reunion h2 { font-size: 1.1rem; margin: 28px 0 10px; }
+.reunion-crumbs { font-size: .875rem; color: var(--r-muted); margin-bottom: 8px; }
+.reunion-crumbs a { text-decoration: none; }
+
+.reunion-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--r-gap); flex-wrap: wrap; margin-bottom: 16px; }
+.reunion-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.reunion-inline { display: inline; margin: 0; }
+
+/* Controls */
+.reunion input[type=text], .reunion input[type=search], .reunion input[type=number], .reunion input[type=date], .reunion select, .reunion textarea {
+    font: inherit; color: inherit; background: var(--r-bg); border: 1px solid var(--r-border); border-radius: 6px; padding: 7px 10px; box-sizing: border-box;
+}
+.reunion textarea { width: 100%; font-family: var(--r-font); }
+.reunion-button { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: .9rem; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--r-border); background: var(--r-surface); color: var(--r-text); cursor: pointer; text-decoration: none; }
+.reunion-button:hover { border-color: var(--r-muted); }
+.reunion-button--primary { background: var(--r-accent); border-color: var(--r-accent); color: var(--r-accent-ink) !important; }
+.reunion-link { font: inherit; font-size: .85rem; background: none; border: 0; padding: 0; color: var(--r-accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.reunion-button:focus-visible, .reunion-link:focus-visible, .reunion input:focus-visible, .reunion textarea:focus-visible, .reunion select:focus-visible { outline: 2px solid var(--r-accent); outline-offset: 2px; }
+
+.reunion-badge { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .02em; padding: 1px 7px; border-radius: 999px; background: var(--r-surface); border: 1px solid var(--r-border); color: var(--r-muted); vertical-align: middle; }
+.reunion-badge--pin { color: var(--r-accent); border-color: var(--r-accent); }
+.reunion-badge--ok { color: var(--r-ok); border-color: var(--r-ok); }
+.reunion-badge--warn { color: var(--r-warn); border-color: var(--r-warn); }
+.reunion-badge--bad { color: var(--r-bad); border-color: var(--r-bad); }
+
+.reunion-flash { padding: 10px 14px; border-radius: var(--r-radius); margin: 0 0 16px; border: 1px solid var(--r-border); background: var(--r-surface); }
+.reunion-flash--error { border-color: var(--r-bad); color: var(--r-bad); }
+.reunion-notice { padding: 12px 14px; border-radius: var(--r-radius); background: var(--r-surface); border: 1px solid var(--r-border); }
+.reunion-empty { color: var(--r-muted); padding: 16px; }
+
+/* Lists */
+.reunion-list { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid var(--r-border); border-radius: var(--r-radius); overflow: hidden; }
+.reunion-list > li + li { border-top: 1px solid var(--r-border); }
+.reunion-category { margin-bottom: 28px; }
+.reunion-category__name a { color: var(--r-text); text-decoration: none; }
+
+.reunion-forum-row, .reunion-topic-row { display: grid; grid-template-columns: 1fr 150px 180px; gap: 12px; padding: 12px 14px; align-items: center; }
+.reunion-forum-row__name, .reunion-topic-row__title { font-weight: 600; text-decoration: none; }
+.reunion-forum-row__subs { font-size: .85rem; margin: 4px 0 0; }
+.reunion-forum-row__counts, .reunion-topic-row__counts { display: flex; flex-direction: column; font-size: .85rem; }
+.reunion-forum-row__last, .reunion-topic-row__last { font-size: .85rem; display: flex; flex-direction: column; min-width: 0; }
+.reunion-forum-row__last a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reunion-topic-row.is-sticky { background: var(--r-surface); }
+.reunion-topic-row.is-unread .reunion-topic-row__title { font-weight: 800; }
+.reunion-new { font-size: .75rem; margin-left: 6px; font-weight: 700; }
+
+@media (max-width: 720px) {
+    .reunion-forum-row, .reunion-topic-row { grid-template-columns: 1fr; gap: 4px; }
+    .reunion-forum-row__counts, .reunion-topic-row__counts { flex-direction: row; gap: 12px; }
+}
+
+/* Posts */
+.reunion-posts { list-style: none; margin: 0; padding: 0; }
+.reunion-post { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--r-border); }
+.reunion-post.is-pending, .reunion-post.is-spam { opacity: .75; }
+.reunion-post.is-answer { background: color-mix(in srgb, var(--r-ok) 8%, transparent); border-radius: var(--r-radius); padding-inline: 12px; }
+.reunion-post__author { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: .9rem; }
+.reunion-post__name { font-weight: 600; text-decoration: none; }
+.reunion-post__main { min-width: 0; }
+.reunion-post__meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.reunion-post__meta a { text-decoration: none; }
+.reunion-post__body { overflow-wrap: anywhere; }
+.reunion-post__body blockquote { margin: 10px 0; padding: 4px 12px; border-left: 3px solid var(--r-border); color: var(--r-muted); }
+.reunion-post__body pre { background: var(--r-surface); padding: 10px 12px; border-radius: 6px; overflow: auto; font-family: var(--r-mono); font-size: .875rem; }
+.reunion-post__body code { font-family: var(--r-mono); font-size: .9em; background: var(--r-surface); padding: 1px 4px; border-radius: 4px; }
+.reunion-post__body pre code { background: none; padding: 0; }
+.reunion-post__body img { max-width: 100%; height: auto; }
+.reunion-post__signature { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--r-border); font-size: .85rem; color: var(--r-muted); white-space: pre-line; }
+.reunion-post__tools { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.reunion-unread-marker { text-align: center; font-size: .8rem; font-weight: 700; color: var(--r-accent); border-top: 2px solid var(--r-accent); padding-top: 4px; margin-top: 8px; }
+
+@media (max-width: 720px) {
+    .reunion-post { grid-template-columns: 1fr; gap: 8px; }
+    .reunion-post__author { flex-direction: row; align-items: center; flex-wrap: wrap; }
+}
+
+.reunion-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: var(--r-surface); border: 1px solid var(--r-border); font-size: .8rem; font-weight: 700; color: var(--r-muted); flex-shrink: 0; }
+.reunion-header .reunion-avatar { width: 24px; height: 24px; font-size: .6rem; }
+.reunion-profile .reunion-avatar { width: 96px; height: 96px; font-size: 1.6rem; }
+
+.reunion-reactions { display: flex; gap: 4px; flex-wrap: wrap; }
+.reunion-reaction { font: inherit; font-size: .85rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--r-border); background: var(--r-bg); color: var(--r-text); cursor: pointer; }
+.reunion-reaction.is-mine { border-color: var(--r-accent); background: color-mix(in srgb, var(--r-accent) 12%, transparent); }
+.reunion-report form { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.reunion-attachments { list-style: none; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.reunion-attachments img { border-radius: 6px; border: 1px solid var(--r-border); }
+
+/* Forms */
+.reunion-form { max-width: 760px; }
+.reunion-field { margin-bottom: 14px; display: flex; flex-direction: column; gap: 4px; }
+.reunion-field > label { font-weight: 600; font-size: .9rem; }
+.reunion-field.has-errors textarea, .reunion-field.has-errors input { border-color: var(--r-bad); }
+.reunion-hint { font-size: .8rem; color: var(--r-muted); margin: 0; }
+.reunion-error { color: var(--r-bad); font-size: .85rem; margin: 0; }
+.reunion-reply { margin-top: 28px; }
+.reunion-searchbox { display: flex; gap: 8px; }
+.reunion-searchbox input { flex: 1; }
+.reunion-search-hit { padding: 12px 14px; }
+.reunion-search-hit p { margin: 4px 0 0; }
+
+/* Moderation, polls, pages */
+.reunion-modbar { border: 1px dashed var(--r-warn); border-radius: var(--r-radius); padding: 8px 12px; margin-bottom: 16px; }
+.reunion-modbar summary { cursor: pointer; font-weight: 600; color: var(--r-warn); }
+.reunion-modbar__tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.reunion-modbar__tools form { margin: 0; }
+.reunion-modbar__move { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: .85rem; }
+.reunion-poll { border: 1px solid var(--r-border); border-radius: var(--r-radius); padding: 14px 16px; margin-bottom: 20px; background: var(--r-surface); }
+.reunion-poll h2 { margin-top: 0; }
+.reunion-poll__option { display: block; margin: 6px 0; }
+.reunion-poll__results { list-style: none; padding: 0; }
+.reunion-poll__results li { display: grid; grid-template-columns: 1fr 160px 90px; gap: 10px; align-items: center; margin: 6px 0; }
+.reunion-poll__results meter { width: 100%; }
+.reunion-pages { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0; align-items: center; }
+.reunion-pages a, .reunion-pages span { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--r-border); text-decoration: none; font-size: .875rem; }
+.reunion-pages [aria-current] { background: var(--r-accent); color: var(--r-accent-ink); border-color: var(--r-accent); }
+.reunion-pages__gap { border: 0 !important; }
+.reunion-profile { display: flex; gap: 20px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+.reunion-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 820px) { .reunion-columns { grid-template-columns: 1fr; } }
+.reunion-follow { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; }
+.reunion-message { display: inline-flex; gap: 6px; }

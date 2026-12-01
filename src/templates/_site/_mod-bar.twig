@@ -1,0 +1,41 @@
+{# Moderator tools for a topic. Each is its own small POST form; nothing here nests. #}
+<details class="reunion-modbar">
+    <summary>{{ 'Moderate'|t('reunion') }}</summary>
+    <div class="reunion-modbar__tools">
+        {% if topic.state != 'live' %}
+            <form method="post">{{ csrfInput() }}{{ actionInput('reunion/moderate/state') }}{{ hiddenInput('topicId', topic.id) }}{{ hiddenInput('state', 'live') }}<button type="submit" class="reunion-button reunion-button--primary">{{ 'Approve'|t('reunion') }}</button></form>
+        {% endif %}
+        <form method="post">{{ csrfInput() }}{{ actionInput('reunion/moderate/close') }}{{ hiddenInput('topicId', topic.id) }}{{ hiddenInput('closed', topic.isClosed ? 0 : 1) }}<button type="submit" class="reunion-button">{{ topic.isClosed ? 'Reopen'|t('reunion') : 'Close'|t('reunion') }}</button></form>
+        <form method="post">{{ csrfInput() }}{{ actionInput('reunion/moderate/stick') }}{{ hiddenInput('topicId', topic.id) }}{{ hiddenInput('stickiness', topic.stickiness == 1 ? 0 : 1) }}<button type="submit" class="reunion-button">{{ topic.stickiness == 1 ? 'Unstick'|t('reunion') : 'Make sticky'|t('reunion') }}</button></form>
+        {% if topic.state != 'spam' %}
+            <form method="post">{{ csrfInput() }}{{ actionInput('reunion/moderate/state') }}{{ hiddenInput('topicId', topic.id) }}{{ hiddenInput('state', 'spam') }}<button type="submit" class="reunion-button" data-reunion-confirm="{{ 'Mark this topic as spam?'|t('reunion') }}">{{ 'Spam'|t('reunion') }}</button></form>
+        {% endif %}
+        <form method="post">{{ csrfInput() }}{{ actionInput('reunion/moderate/trash') }}{{ hiddenInput('topicId', topic.id) }}<button type="submit" class="reunion-button" data-reunion-confirm="{{ 'Move this topic to the trash?'|t('reunion') }}">{{ 'Trash'|t('reunion') }}</button></form>
+        {% if moveTargets is not empty %}
+            <form method="post" class="reunion-modbar__move">
+                {{ csrfInput() }}{{ actionInput('reunion/moderate/move') }}{{ hiddenInput('topicId', topic.id) }}
+                <label for="reunion-move">{{ 'Move to'|t('reunion') }}</label>
+                <select id="reunion-move" name="forumId">
+                    {% for f in moveTargets %}<option value="{{ f.id }}"{{ f.id == topic.forumId ? ' selected' }}>{{ f.name }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="reunion-button">{{ 'Move'|t('reunion') }}</button>
+            </form>
+        {% endif %}
+        {% if craft.reunion.allows('mergeSplit') %}
+            <form method="post" class="reunion-modbar__move">
+                {{ csrfInput() }}{{ actionInput('reunion/moderate/merge') }}{{ hiddenInput('topicId', topic.id) }}
+                <label for="reunion-merge">{{ 'Merge into topic #'|t('reunion') }}</label>
+                <input id="reunion-merge" type="number" name="targetId" min="1" required>
+                <button type="submit" class="reunion-button" data-reunion-confirm="{{ 'Merge this topic into the other one? Its posts move and this topic goes to the trash.'|t('reunion') }}">{{ 'Merge'|t('reunion') }}</button>
+            </form>
+        {% endif %}
+        {% if topic.authorId %}
+            <form method="post" class="reunion-modbar__move">
+                {{ csrfInput() }}{{ actionInput('reunion/moderate/ban') }}{{ hiddenInput('userId', topic.authorId) }}
+                <label for="reunion-ban-days">{{ 'Ban the author for (days, 0 = indefinitely)'|t('reunion') }}</label>
+                <input id="reunion-ban-days" type="number" name="days" min="0" value="7">
+                <button type="submit" class="reunion-button" data-reunion-confirm="{{ 'Ban this member from posting?'|t('reunion') }}">{{ 'Ban'|t('reunion') }}</button>
+            </form>
+        {% endif %}
+    </div>
+</details>

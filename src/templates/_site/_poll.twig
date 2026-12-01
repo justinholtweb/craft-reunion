@@ -1,0 +1,28 @@
+<section class="reunion-poll" aria-labelledby="reunion-poll-q">
+    <h2 id="reunion-poll-q">{{ poll.question }}</h2>
+    {% if poll.canVote %}
+        <form method="post">
+            {{ csrfInput() }}{{ actionInput('reunion/post/vote') }}{{ hiddenInput('topicId', topic.id) }}
+            {% for option in poll.options %}
+                <label class="reunion-poll__option">
+                    <input type="{{ poll.multiple ? 'checkbox' : 'radio' }}" name="options[]" value="{{ option.id }}"> {{ option.label }}
+                </label>
+            {% endfor %}
+            <button type="submit" class="reunion-button reunion-button--primary">{{ 'Vote'|t('reunion') }}</button>
+        </form>
+    {% else %}
+        <ul class="reunion-poll__results">
+            {% for option in poll.options %}
+                <li>
+                    <span>{{ option.label }}{% if option.mine %} ✓{% endif %}</span>
+                    <meter min="0" max="100" value="{{ option.percent }}">{{ option.percent }}%</meter>
+                    <span class="reunion-muted">{{ option.votes }} ({{ option.percent }}%)</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <p class="reunion-muted">
+        {{ '{n, plural, =1{One voter} other{# voters}}'|t('reunion', { n: poll.voters }) }}
+        {% if poll.isClosed %} · {{ 'Voting has closed.'|t('reunion') }}{% elseif poll.closesAt %} · {{ 'Closes {date}'|t('reunion', { date: poll.closesAt|date('short') }) }}{% endif %}
+    </p>
+</section>

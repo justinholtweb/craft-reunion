@@ -1,0 +1,80 @@
+{% set pageTitle = topic.title %}
+{% set noindex = topic.state != 'live' %}
+{{ craft.reunion.render('_breadcrumbs', { forum: forum }) }}
+
+<div class="reunion-heading">
+    <div>
+        <h1 class="reunion-title">
+            {{ topic.title }}
+            {% if topic.isSolved %}<span class="reunion-badge reunion-badge--ok">{{ 'Solved'|t('reunion') }}</span>{% endif %}
+            {% if topic.isClosed %}<span class="reunion-badge">{{ 'Closed'|t('reunion') }}</span>{% endif %}
+            {% if topic.state != 'live' %}<span class="reunion-badge reunion-badge--warn">{{ topic.stateLabel }}</span>{% endif %}
+        </h1>
+        <p class="reunion-muted">{{ '{n} replies · {v} views'|t('reunion', { n: topic.replyCount|number, v: topic.viewCount|number }) }}</p>
+    </div>
+    {% if me %}
+        <div class="reunion-actions">
+            <form method="post" class="reunion-inline">
+                {{ csrfInput() }}{{ actionInput('reunion/post/subscribe') }}{{ hiddenInput('topicId', topic.id) }}{{ hiddenInput('on', subscribed ? 0 : 1) }}
+                <button type="submit" class="reunion-button">{{ subscribed ? 'Unfollow'|t('reunion') : 'Follow'|t('reunion') }}</button>
+            </form>
+            <form method="post" class="reunion-inline">
+                {{ csrfInput() }}{{ actionInput('reunion/post/favourite') }}{{ hiddenInput('topicId', topic.id) }}{{ hiddenInput('on', favourite ? 0 : 1) }}
+                <button type="submit" class="reunion-button" aria-pressed="{{ favourite ? 'true' : 'false' }}">{{ favourite ? '★ Favourite'|t('reunion') : '☆ Favourite'|t('reunion') }}</button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+
+{% if canModerate %}
+    {{ craft.reunion.render('_mod-bar', { topic: topic, moveTargets: moveTargets }) }}
+{% endif %}
+
+{% if poll %}
+    {{ craft.reunion.render('_poll', { poll: poll, topic: topic }) }}
+{% endif %}
+
+<ol class="reunion-posts">
+    {% for post in posts %}
+        {% if lastRead and post.position == lastRead + 1 %}<li class="reunion-unread-marker" id="unread">{{ 'New since your last visit'|t('reunion') }}</li>{% endif %}
+        {{ craft.reunion.render('_post', {
+            post: post,
+            topic: topic,
+            forum: forum,
+            me: me,
+            canModerate: canModerate,
+            canReply: canReply,
+            reactions: reactions[post.id] ?? {},
+            attachments: attachments[post.id] ?? [],
+        }) }}
+    {% endfor %}
+</ol>
+
+{{ craft.reunion.render('_pagination', { pageInfo: pageInfo }) }}
+
+<section class="reunion-reply" id="reply">
+    {% if canReply %}
+        <h2>{{ 'Reply'|t('reunion') }}</h2>
+        <form method="post" accept-charset="UTF-8" enctype="multipart/form-data" class="reunion-form">
+            {{ csrfInput() }}
+            {{ actionInput('reunion/post/reply') }}
+            {{ hiddenInput('topicId', topic.id) }}
+            {{ craft.reunion.formFields() }}
+            {{ craft.reunion.render('_composer', {
+                value: draft.values.body ?? quote,
+                errors: draft.errors.body ?? [],
+                label: 'Your reply'|t('reunion'),
+            }) }}
+            {% if craft.reunion.attachmentsAvailable() %}
+                {{ craft.reunion.render('_attach', { errors: draft.errors.attachments ?? [] }) }}
+            {% endif %}
+            <button type="submit" class="reunion-button reunion-button--primary">{{ 'Post reply'|t('reunion') }}</button>
+        </form>
+    {% elseif not me %}
+        <p class="reunion-notice"><a href="{{ loginUrl }}">{{ 'Sign in'|t('reunion') }}</a> {{ 'to reply.'|t('reunion') }}</p>
+    {% elseif craft.reunion.isBanned() %}
+        <p class="reunion-notice">{{ 'You’re not able to post at the moment.'|t('reunion') }}</p>
+    {% elseif topic.isClosed or forum.isClosed %}
+        <p class="reunion-notice">{{ 'This topic is closed to new replies.'|t('reunion') }}</p>
+    {% endif %}
+</section>

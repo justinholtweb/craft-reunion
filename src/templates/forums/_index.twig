@@ -1,0 +1,66 @@
+{% extends '_layouts/cp' %}
+{% set selectedSubnavItem = 'forums' %}
+{% set title = 'Forums'|t('reunion') %}
+
+{% block actionButton %}
+    {% if not readOnly %}
+        <a class="btn submit add icon" href="{{ url('reunion/forums/new') }}">{{ 'New forum'|t('reunion') }}</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    {% if readOnly %}
+        <p class="warning with-icon">{{ 'Forums are project config, and admin changes are off on this environment.'|t('reunion') }}</p>
+    {% endif %}
+
+    {% if forums is empty %}
+        <p>{{ 'No forums yet.'|t('reunion') }}</p>
+    {% else %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'Name'|t('app') }}</th>
+                    <th scope="col">{{ 'Type'|t('reunion') }}</th>
+                    <th scope="col">{{ 'Who can read'|t('reunion') }}</th>
+                    <th scope="col">{{ 'Posting'|t('reunion') }}</th>
+                    <th scope="col">{{ 'Topics'|t('reunion') }}</th>
+                    <th scope="col">{{ 'Posts'|t('reunion') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for forum in forums %}
+                    <tr>
+                        <th scope="row" class="reunion-depth-{{ min(forum.depth, 4) }}">
+                            <a href="{{ forum.cpEditUrl }}">{{ forum.name }}</a>
+                            {% if not forum.enabled %}<span class="reunion-tag">{{ 'Hidden'|t('reunion') }}</span>{% endif %}
+                            {% if forum.isClosed %}<span class="reunion-tag">{{ 'Closed'|t('reunion') }}</span>{% endif %}
+                            {% if forum.isQuestion %}<span class="reunion-tag">{{ 'Q&A'|t('reunion') }}</span>{% endif %}
+                        </th>
+                        <td>{{ forum.isCategory ? 'Category'|t('reunion') : 'Forum'|t('reunion') }}</td>
+                        <td>{{ forum.readAccessLabel }}</td>
+                        <td>{{ forum.isCategory ? '—' : forum.postAccessLabel }}</td>
+                        <td>{{ forum.topicCount|number }}</td>
+                        <td>{{ forum.postCount|number }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <hr>
+    <h2>{{ 'Counters'|t('reunion') }}</h2>
+    <p class="light">{{ 'Topic, post and member counts are kept up to date as people post. If they ever disagree with the posts — after an import or a database restore — rebuild them from source.'|t('reunion') }}</p>
+    {% if problems is not null %}
+        {% if problems is empty %}
+            <p class="success">{{ 'Every counter and pointer agrees with the posts.'|t('reunion') }}</p>
+        {% else %}
+            <ul class="bullets">{% for problem in problems|slice(0, 25) %}<li><code>{{ problem }}</code></li>{% endfor %}</ul>
+        {% endif %}
+    {% endif %}
+    <form method="post" accept-charset="UTF-8">
+        {{ csrfInput() }}
+        {{ actionInput('reunion/forums/recount') }}
+        <a class="btn" href="{{ url('reunion/forums', { audit: 1 }) }}">{{ 'Check counters'|t('reunion') }}</a>
+        <button type="submit" class="btn">{{ 'Recount everything'|t('reunion') }}</button>
+    </form>
+{% endblock %}

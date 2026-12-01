@@ -1,0 +1,28 @@
+{% set pageTitle = q ? 'Search: {q}'|t('reunion', { q: q }) : 'Search'|t('reunion') %}
+{% set noindex = true %}
+<h1 class="reunion-title">{{ 'Search'|t('reunion') }}</h1>
+<form method="get" class="reunion-form reunion-searchbox" role="search">
+    <label class="reunion-sr" for="reunion-search">{{ 'Search the forums'|t('reunion') }}</label>
+    <input type="search" id="reunion-search" name="q" value="{{ q }}" minlength="2" required>
+    <button type="submit" class="reunion-button reunion-button--primary">{{ 'Search'|t('reunion') }}</button>
+</form>
+
+{% if q|length >= 2 %}
+    {% if topics is not empty %}
+        <h2>{{ 'Topics'|t('reunion') }}</h2>
+        <ul class="reunion-list">
+            {% for topic in topics %}{{ craft.reunion.render('_topic-row', { topic: topic, unread: false, showForum: true }) }}{% endfor %}
+        </ul>
+    {% endif %}
+    <h2>{{ '{n, plural, =0{No posts match} =1{One post matches} other{# posts match}}'|t('reunion', { n: pageInfo.total }) }}</h2>
+    <ul class="reunion-list">
+        {% for post in posts %}
+            <li class="reunion-search-hit">
+                <a href="{{ post.url }}">{{ post.topic.title ?? '' }}</a>
+                <span class="reunion-muted">{{ post.authorName }} · {{ post.postedAt|datetime('short') }}</span>
+                <p>{{ post.excerpt(220) }}</p>
+            </li>
+        {% endfor %}
+    </ul>
+    {{ craft.reunion.render('_pagination', { pageInfo: pageInfo }) }}
+{% endif %}
