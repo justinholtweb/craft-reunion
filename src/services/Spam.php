@@ -266,7 +266,7 @@ class Spam extends Component
 
             return $answer === 'true';
         } catch (Throwable $e) {
-            Craft::warning('Akismet could not be reached, so the post was allowed: ' . $this->redact($e, $key), Plugin::LOG_CATEGORY);
+            Craft::warning('Akismet could not be reached, so the post was allowed (' . $this->describe($e) . ').', Plugin::LOG_CATEGORY);
 
             return false;
         }
@@ -297,22 +297,23 @@ class Spam extends Component
                 ],
             ]);
         } catch (Throwable $e) {
-            Craft::warning('Could not send Akismet feedback: ' . $this->redact($e, $key), Plugin::LOG_CATEGORY);
+            Craft::warning('Could not send Akismet feedback (' . $this->describe($e) . ').', Plugin::LOG_CATEGORY);
         }
     }
 
     /**
-     * An exception, safe to log. The Akismet key is the *host name* of its API
-     * (`https://<key>.rest.akismet.com`), so Guzzle's messages carry it in the URL.
+     * An exception, safe to log: its class and, for an HTTP error, the status — never its message.
+     *
+     * The Akismet key is the *host name* of its API (`https://<key>.rest.akismet.com`), and
+     * transport errors quote the URL, lower-cased or encoded, so redacting the key from the
+     * message by string replacement is not reliable. Nothing of the message is kept.
      */
-    public function redact(Throwable $e, string $key): string
+    public function describe(Throwable $e): string
     {
-        $message = get_class($e) . ': ' . $e->getMessage();
+        $status = $e instanceof \GuzzleHttp\Exception\RequestException && $e->getResponse() !== null
+            ? ' HTTP ' . $e->getResponse()->getStatusCode()
+            : '';
 
-        if ($key !== '') {
-            $message = str_replace([$key, rawurlencode($key)], '***', $message);
-        }
-
-        return $message;
+        return get_class($e) . $status;
     }
 }

@@ -143,7 +143,7 @@ class CpController extends Controller
 
         return $this->renderTemplate('reunion/reports/_index', [
             'available' => $plugin->allows('reports'),
-            'queue' => $plugin->allows('reports') ? $plugin->reports->queue($this->me()) : [],
+            'reportQueue' => $plugin->allows('reports') ? $plugin->reports->queue($this->me()) : [],
             'reasons' => \justinholtweb\reunion\services\Reports::reasons(),
         ]);
     }

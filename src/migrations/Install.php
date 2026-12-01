@@ -178,6 +178,8 @@ class Install extends Migration
             'reason' => $this->string(255),
             'expiresAt' => $this->dateTime(),
             'bannedById' => $this->integer(),
+            // Whether a global moderator placed the ban. Null (unknown) is treated as true.
+            'bannedByGlobal' => $this->boolean(),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),
             'uid' => $this->uid(),

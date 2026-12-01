@@ -46,11 +46,16 @@ abstract class Templates
     public static function page(string $name, array $variables = []): string
     {
         $content = self::render($name, $variables);
+        $variables += ['content' => Template::raw($content), 'page' => $name];
+        $view = Craft::$app->getView();
 
-        return self::render('_layout', $variables + [
-            'content' => Template::raw($content),
-            'page' => $name,
-        ]);
+        // The layout is a *page* template: only renderPageTemplate() fills in head() and
+        // endBody(), which is where registered stylesheets and scripts are written.
+        if ($view->doesTemplateExist('reunion/_layout', View::TEMPLATE_MODE_SITE)) {
+            return $view->renderPageTemplate('reunion/_layout', $variables, View::TEMPLATE_MODE_SITE);
+        }
+
+        return $view->renderPageTemplate('reunion/_site/_layout', $variables, View::TEMPLATE_MODE_CP);
     }
 
     public static function isOverridden(string $name): bool

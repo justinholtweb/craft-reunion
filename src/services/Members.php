@@ -115,16 +115,17 @@ class Members extends Component
             throw new RuntimeException(Craft::t('reunion', 'Admins cannot be banned.'));
         }
 
-        Db::upsert(Table::BANS, [
-            'userId' => $user->id,
+        // Recorded now, not looked up later: the placer's account may be gone by the time anyone
+        // asks. A ban placed with no user (a console command, a script) counts as global.
+        $global = $by === null || Plugin::getInstance()->access->canModerateEverywhere($by);
+        $columns = [
             'reason' => $reason !== null ? mb_substr($reason, 0, 255) : null,
             'expiresAt' => Db::prepareDateForDb($until),
             'bannedById' => $by?->id,
-        ], [
-            'reason' => $reason !== null ? mb_substr($reason, 0, 255) : null,
-            'expiresAt' => Db::prepareDateForDb($until),
-            'bannedById' => $by?->id,
-        ]);
+            'bannedByGlobal' => $global,
+        ];
+
+        Db::upsert(Table::BANS, ['userId' => $user->id] + $columns, $columns);
 
         unset($this->_banned[(int)$user->id]);
     }
@@ -282,9 +283,10 @@ class Members extends Component
 
     public function getUserByUsername(string $username): ?User
     {
-        $user = User::find()->username($username)->status(null)->one();
+        // Active accounts only: no profile page for pending, suspended or locked users.
+        $user = User::find()->username($username)->status(User::STATUS_ACTIVE)->one();
 
-        return $user instanceof User && !$user->getIsUnverified() && !$user->suspended ? $user : null;
+        return $user instanceof User ? $user : null;
     }
 
     public function profileUrl(User $user): ?string

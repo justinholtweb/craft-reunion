@@ -5,13 +5,13 @@
 {% block content %}
     {% if not available %}
         {% include 'reunion/_partials/pro' with { feature: 'Members flag posts; enough flags hide a post until a moderator looks at it. Held posts still appear under Posts → Awaiting review on Lite.'|t('reunion') } only %}
-    {% elseif queue is empty %}
+    {% elseif reportQueue is empty %}
         <p class="light">{{ 'Nothing has been reported.'|t('reunion') }}</p>
     {% else %}
         <form method="post" accept-charset="UTF-8">
             {{ csrfInput() }}
             {{ redirectInput('reunion/reports') }}
-            {% for item in queue %}
+            {% for item in reportQueue %}
                 {% set post = item.post %}
                 <div class="pane reunion-cp-post">
                     <div class="reunion-cp-post__meta">

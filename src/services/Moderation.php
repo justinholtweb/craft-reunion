@@ -379,10 +379,11 @@ class Moderation extends Component
             return false;
         }
 
+        // Fails closed: a ban whose scope is unknown (placed before this was recorded) counts as a
+        // global moderator's, whoever placed it and whether or not their account still exists.
         $ban = $plugin->members->getBan($member);
-        $placedBy = $ban !== null && $ban['bannedById'] !== null ? \Craft::$app->getUsers()->getUserById((int)$ban['bannedById']) : null;
 
-        if (!$everywhere && $placedBy !== null && $access->canModerateEverywhere($placedBy)) {
+        if (!$everywhere && $ban !== null && ($ban['bannedByGlobal'] === null || (bool)$ban['bannedByGlobal'])) {
             return false;
         }
 

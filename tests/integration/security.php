@@ -165,14 +165,14 @@ echo "Reunion security checks\n";
 // -------------------------------------------------------------------------
 section('Finding 1: the Akismet key never reaches the log');
 
-check('redact() strips the key from an exception carrying the API URL', function() use ($plugin) {
-    $e = new RuntimeException('cURL error 6: Could not resolve host: sekretkey42.rest.akismet.com (see https://sekretkey42.rest.akismet.com/1.1/comment-check)');
-    $out = $plugin->spam->redact($e, 'sekretkey42');
+check('describe() keeps the exception class and drops its message', function() use ($plugin) {
+    $e = new RuntimeException('cURL error 6: Could not resolve host: sekretkey42.rest.akismet.com');
+    $out = $plugin->spam->describe($e);
 
-    return !str_contains($out, 'sekretkey42') && str_contains($out, '***') && str_contains($out, 'RuntimeException') ?: $out;
+    return $out === 'RuntimeException' ?: $out;
 });
 check('the Akismet failure logged on a real (unreachable) call is redacted', function() use ($plugin, $settings, $amy, $open, $logTarget) {
-    $settings->akismetKey = 'sekret key42'; // not a valid host label, so the request itself fails
+    $settings->akismetKey = 'SeKret Key42'; // mixed case, and not a valid host label: the request itself fails
     $logTarget->lines = [];
     $plugin->spam->verdict($amy, $open, 'title', 'body text ' . uniqid(), 'reply');
     Craft::getLogger()->flush();
@@ -185,7 +185,8 @@ check('the Akismet failure logged on a real (unreachable) call is redacted', fun
     }
 
     foreach ($texts as $t) {
-        if (str_contains($t, 'sekret key42') || str_contains($t, 'sekret%20key42') || str_contains($t, 'sekret+key42')) {
+        // Any case, any encoding: hosts are lower-cased in transport errors.
+        if (stripos($t, 'sekret') !== false) {
             return 'key logged: ' . $t;
         }
     }
@@ -193,7 +194,7 @@ check('the Akismet failure logged on a real (unreachable) call is redacted', fun
     return true;
 });
 check('feedback failures are redacted too', function() use ($plugin, $settings, $openTopic, $logTarget) {
-    $settings->akismetKey = 'sekret key42'; // not a valid host label, so the request itself fails
+    $settings->akismetKey = 'SeKret Key42'; // mixed case, and not a valid host label: the request itself fails
     $logTarget->lines = [];
     $plugin->spam->reportToAkismet($openTopic->getFirstPost(), true);
     Craft::getLogger()->flush();
@@ -201,7 +202,8 @@ check('feedback failures are redacted too', function() use ($plugin, $settings, 
     $feedback = array_filter($logTarget->lines, static fn($t) => str_contains($t, 'Akismet'));
 
     foreach ($logTarget->lines as $t) {
-        if (str_contains($t, 'sekret key42') || str_contains($t, 'sekret%20key42') || str_contains($t, 'sekret+key42')) {
+        // Any case, any encoding: hosts are lower-cased in transport errors.
+        if (stripos($t, 'sekret') !== false) {
             return 'key logged: ' . $t;
         }
     }
@@ -228,6 +230,7 @@ Event::on(BaseMailer::class, BaseMailer::EVENT_BEFORE_SEND, $capture);
 
 $evil = make_user($prefix . '_evil', $password);
 $evil->firstName = '![x](https://evil.example/pixel.png) [Reset password](https://evil.example/login)';
+$evil->lastName = 'https://evil.example/bare www.evil.example';
 $elements->saveElement($evil);
 $hostile = $plugin->posting->startTopic($evil, $open, '[Your account is locked](https://evil.example/phish) **urgent**', 'Body ' . uniqid())->topic;
 $plugin->subscriptions->subscribeTopic($ben, $hostile);
@@ -240,6 +243,26 @@ check('no member-supplied link survives into the email HTML', function() use (&$
     foreach ($captured as $mail) {
         if (preg_match('/href="https?:\/\/evil\.example/i', $mail['html'])) {
             return 'link in: ' . $mail['html'];
+        }
+    }
+
+    return true;
+});
+check('bare URLs and www. hosts are not autolinked', function() use (&$captured) {
+    foreach ($captured as $mail) {
+        if (preg_match('/<a[^>]+evil\.example/i', $mail['html']) || preg_match('/href="[^"]*evil\.example/i', $mail['html'])) {
+            return 'autolink in: ' . $mail['html'];
+        }
+    }
+
+    return $captured !== [] && str_contains($captured[0]['html'], 'evil') ?: 'name not present at all';
+});
+check('the escape helper itself: autolink payloads stay text', function() {
+    foreach (['https://evil.example', 'http://evil.example/x', 'www.evil.example', 'WWW.Evil.Example', 'ftp://evil.example', 'mailto:a@evil.example'] as $payload) {
+        $html = yii\helpers\Markdown::process('Hi ' . justinholtweb\reunion\helpers\Markdown::escape($payload), 'gfm');
+
+        if (stripos($html, '<a') !== false) {
+            return "linked: {$payload} -> {$html}";
         }
     }
 
@@ -318,6 +341,40 @@ check('…but can lift one a forum moderator placed', function() use ($plugin, $
     $plugin->members->reset();
 
     return $ok && !$plugin->members->isBanned($dan);
+});
+
+check('a ban whose global placer was deleted still cannot be lifted by a forum moderator', function() use ($plugin, $dan, $fmod, $password, $elements) {
+    $temp = make_user('secreunion_tempglobal', $password, [Access::PERMISSION_MODERATE_ALL]);
+    $plugin->access->reset();
+    $plugin->moderation->ban($dan, $temp, 'placer will be deleted', null);
+    $elements->deleteElement($temp, true);
+    $plugin->members->reset();
+    $placer = (new Query())->select(['bannedById'])->from(Table::BANS)->where(['userId' => $dan->id])->scalar();
+    $refused = !$plugin->moderation->unban($dan, $fmod);
+    $plugin->members->reset();
+    $still = $plugin->members->isBanned($dan);
+    $plugin->members->unban($dan);
+
+    return $placer === null && $refused && $still ?: json_encode([$placer, $refused, $still]);
+});
+check('a ban of unknown scope (recorded before the column) fails closed', function() use ($plugin, $dan, $fmod, $fmod2) {
+    $plugin->moderation->ban($dan, $fmod2, 'old ban', null);
+    Db::update(Table::BANS, ['bannedByGlobal' => null], ['userId' => $dan->id], [], false);
+    $plugin->members->reset();
+    $refused = !$plugin->moderation->unban($dan, $fmod);
+    $plugin->members->unban($dan);
+
+    return $refused;
+});
+check('the scope is recorded when the ban is placed', function() use ($plugin, $dan, $fmod2, $global) {
+    $plugin->moderation->ban($dan, $fmod2, null, null);
+    $forum = (new Query())->select(['bannedByGlobal'])->from(Table::BANS)->where(['userId' => $dan->id])->scalar();
+    $plugin->members->unban($dan);
+    $plugin->moderation->ban($dan, $global, null, null);
+    $globalFlag = (new Query())->select(['bannedByGlobal'])->from(Table::BANS)->where(['userId' => $dan->id])->scalar();
+    $plugin->members->unban($dan);
+
+    return (int)$forum === 0 && (int)$globalFlag === 1 ?: json_encode([$forum, $globalFlag]);
 });
 
 // -------------------------------------------------------------------------

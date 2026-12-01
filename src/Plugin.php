@@ -92,7 +92,7 @@ class Plugin extends BasePlugin
 
     public const LOG_CATEGORY = 'reunion';
 
-    public string $schemaVersion = '1.0.0';
+    public string $schemaVersion = '1.0.1';
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
 

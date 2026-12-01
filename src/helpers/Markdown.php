@@ -19,7 +19,13 @@ abstract class Markdown
         // Newlines would let a value start its own block (a heading, a list, a quote).
         $text = (string)preg_replace('/\s+/u', ' ', $text);
         $text = addcslashes($text, '\\`*_{}[]()#!|~+-.');
+        $text = str_replace(['<', '>'], ['&lt;', '&gt;'], $text);
 
-        return str_replace(['<', '>'], ['&lt;', '&gt;'], $text);
+        // Escaping punctuation does not stop GitHub-flavoured autolinking: a bare
+        // `https://evil.example` or `www.evil.example` still becomes a link. Encode every colon and
+        // the dot after `www` as entities, so the text reads the same and nothing matches a URL.
+        $text = str_replace(':', '&#58;', $text);
+
+        return (string)preg_replace('/\b(www)\\?\./i', '$1&#46;', $text);
     }
 }
