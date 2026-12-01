@@ -105,9 +105,12 @@ class Digest extends Component
             ->status(Post::STATE_LIVE)
             ->postedAfter($since->format(DATE_ATOM))
             ->authorId(['not', $user->id])
-            ->orderBy(['reunion_posts.postedAt' => SORT_ASC])
+            // The newest 200, then back into reading order: capping an ascending query would drop
+            // exactly the posts the digest exists to announce.
+            ->orderBy(['reunion_posts.postedAt' => SORT_DESC, 'elements.id' => SORT_DESC])
             ->limit(200)
             ->all();
+        $posts = array_reverse($posts);
 
         $groups = [];
 

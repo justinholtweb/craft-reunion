@@ -267,7 +267,7 @@ class Post extends Element
     {
         $lines = preg_split('/\R/', trim((string)$this->source)) ?: [];
 
-        return sprintf("> **@%s** wrote:\n", (string)($this->getAuthor()?->username ?? 'member'))
+        return sprintf("> **@%s** wrote:\n", (string)($this->getAuthor()->username ?? 'member'))
             . implode("\n", array_map(static fn($l) => '> ' . $l, $lines)) . "\n\n";
     }
 

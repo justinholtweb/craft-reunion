@@ -320,7 +320,7 @@ class PostController extends Controller
     }
 
     /** @param array<string, mixed> $values */
-    private function failed(Submission $result, array $values): ?Response
+    private function failed(Submission $result, array $values): Response
     {
         if ($this->request->getAcceptsJson()) {
             return $this->asJson(['success' => false, 'errors' => $result->errors, 'message' => $result->refusal]);

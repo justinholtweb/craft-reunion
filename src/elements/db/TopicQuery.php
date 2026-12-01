@@ -53,7 +53,7 @@ class TopicQuery extends ElementQuery
         if ($value instanceof Forum) {
             $this->forumId = $value->id;
         } elseif (is_string($value) && !is_numeric($value)) {
-            $this->forumId = Plugin::getInstance()->forums->getForumByHandle($value)?->id ?? 0;
+            $this->forumId = Plugin::getInstance()->forums->getForumByHandle($value)->id ?? 0;
         } else {
             $this->forumId = $value;
         }

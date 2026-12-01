@@ -433,7 +433,7 @@ class Topic extends Element
             $this->slug = ElementHelper::generateSlug((string)$this->title, null, Craft::$app->getSites()->getPrimarySite()->language);
         }
 
-        if ($this->slug === '' || $this->slug === null) {
+        if ($this->slug === '') {
             $this->slug = 'topic';
         }
 

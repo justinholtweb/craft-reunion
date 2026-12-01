@@ -125,7 +125,22 @@ class Members extends Component
             'bannedByGlobal' => $global,
         ];
 
-        Db::upsert(Table::BANS, ['userId' => $user->id] + $columns, $columns);
+        // A re-ban never lowers the scope: a forum moderator re-banning someone a global moderator
+        // banned must not turn it into a ban they could then lift themselves. The scope and the
+        // placer are only replaced by a global ban, and the later of the two expiries is kept.
+        $update = $columns;
+
+        if (!$global) {
+            unset($update['bannedByGlobal'], $update['bannedById']);
+        }
+
+        $existing = $this->getBan($user);
+
+        if ($existing !== null && ($existing['expiresAt'] === null || ($until !== null && DateTimeHelper::toDateTime($existing['expiresAt']) > $until))) {
+            unset($update['expiresAt']);
+        }
+
+        Db::upsert(Table::BANS, ['userId' => $user->id] + $columns, $update);
 
         unset($this->_banned[(int)$user->id]);
     }

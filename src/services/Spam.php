@@ -197,7 +197,7 @@ class Spam extends Component
         }
 
         // Akismet.
-        if ($state !== Post::STATE_SPAM && $settings->getAkismetKey() !== '' && $this->akismetSaysSpam($user, $title . "\n\n" . $source, $kind)) {
+        if ($settings->getAkismetKey() !== '' && $this->akismetSaysSpam($user, $title . "\n\n" . $source, $kind)) {
             [$state, $reason] = [Post::STATE_SPAM, 'akismet'];
         }
 

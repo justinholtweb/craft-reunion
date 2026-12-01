@@ -16,7 +16,7 @@ class m261201_000000_ban_scope extends Migration
     public function safeUp(): bool
     {
         if (!$this->db->columnExists(Table::BANS, 'bannedByGlobal')) {
-            $this->addColumn(Table::BANS, 'bannedByGlobal', $this->boolean()->after('bannedById'));
+            $this->addColumn(Table::BANS, 'bannedByGlobal', (string)$this->boolean()->after('bannedById'));
         }
 
         return true;

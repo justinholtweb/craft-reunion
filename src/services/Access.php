@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace justinholtweb\reunion\services;
 
-use Craft;
 use craft\base\Component;
 use craft\elements\User;
 use justinholtweb\reunion\elements\Post;
@@ -110,7 +109,7 @@ class Access extends Component
      */
     public function visibleForumIds(?User $user): array
     {
-        $key = (string)($user?->id ?? 0);
+        $key = 'u' . ($user->id ?? 0);
 
         return $this->_visibleIds[$key] ??= array_values(array_map(
             static fn(Forum $f) => (int)$f->id,

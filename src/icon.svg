@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Reunion: two speech bubbles meeting, on a warm tile. -->
+  <rect width="100" height="100" rx="22" fill="#2f5d8a"/>
+  <path d="M20 26h38a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H36l-11 10v-10h-5a8 8 0 0 1-8-8V34a8 8 0 0 1 8-8z" fill="#ffffff"/>
+  <path d="M46 46h34a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8h-4v9l-10-9H46a8 8 0 0 1-8-8V54a8 8 0 0 1 8-8z" fill="#f2b84b"/>
+  <circle cx="31" cy="44" r="3.5" fill="#2f5d8a"/><circle cx="41" cy="44" r="3.5" fill="#2f5d8a"/><circle cx="51" cy="44" r="3.5" fill="#2f5d8a"/>
+</svg>

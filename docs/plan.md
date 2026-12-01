@@ -63,9 +63,10 @@ keeps it cheap:
 - Posts have no URIs, no drafts, no revisions and no titles. Topics have no drafts or revisions.
   A save is the element insert plus our row; the search index is updated by Craft's queued job,
   not inline.
-- **No listing page ever counts.** Forum and topic lists read denormalised counters and pointers.
-  The only `COUNT` on a hot path is "how many visible posts come before this one", which an
-  index on `(topicId, position)` answers.
+- **Listing pages don't count content.** Forum and topic lists read denormalised counters and
+  pointers. The only `COUNT`s on hot paths are index-range counts for pagination (topics in one
+  forum, posts in one topic, posts before a permalink), answered by `(forumId, …)` and
+  `(topicId, position)`.
 - Topic pages read posts by `(topicId, position)`, 20 at a time, with authors and member stats
   eager-loaded in two queries. Forum pages read topics by `(forumId, stickiness, lastPostAt)`,
   which is the index.

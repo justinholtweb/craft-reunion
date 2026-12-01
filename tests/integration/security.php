@@ -366,6 +366,28 @@ check('a ban of unknown scope (recorded before the column) fails closed', functi
 
     return $refused;
 });
+check('a global ban cannot be laundered by a forum moderator re-banning and then unbanning', function() use ($plugin, $dan, $fmod, $global) {
+    $plugin->moderation->ban($dan, $global, 'global ban', null);
+    $plugin->members->reset();
+    $reban = $plugin->moderation->ban($dan, $fmod, 'forum re-ban', (new DateTime())->modify('+1 day'));
+    $row = (new Query())->from(Table::BANS)->where(['userId' => $dan->id])->one();
+    $plugin->members->reset();
+    $unban = $plugin->moderation->unban($dan, $fmod);
+    $plugin->members->reset();
+    $still = $plugin->members->isBanned($dan);
+    $plugin->members->unban($dan);
+
+    return !$reban && !$unban && $still && (int)$row['bannedByGlobal'] === 1 && $row['expiresAt'] === null
+        ?: json_encode(['reban' => $reban, 'unban' => $unban, 'still' => $still, 'row' => $row]);
+});
+check('even a direct service re-ban by a forum moderator keeps the global scope and the longer expiry', function() use ($plugin, $dan, $fmod, $global) {
+    $plugin->members->ban($dan, $global, 'global', null);
+    $plugin->members->ban($dan, $fmod, 'forum', (new DateTime())->modify('+1 day'));
+    $row = (new Query())->from(Table::BANS)->where(['userId' => $dan->id])->one();
+    $plugin->members->unban($dan);
+
+    return (int)$row['bannedByGlobal'] === 1 && (int)$row['bannedById'] === (int)$global->id && $row['expiresAt'] === null ?: json_encode($row);
+});
 check('the scope is recorded when the ban is placed', function() use ($plugin, $dan, $fmod2, $global) {
     $plugin->moderation->ban($dan, $fmod2, null, null);
     $forum = (new Query())->select(['bannedByGlobal'])->from(Table::BANS)->where(['userId' => $dan->id])->scalar();

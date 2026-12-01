@@ -48,9 +48,6 @@ use yii\db\Expression;
  */
 class Counters extends Component
 {
-    /** @var array<int, bool> */
-    private array $_members = [];
-
     private ?\yii\db\Connection $_fresh = null;
 
     /**
@@ -586,7 +583,6 @@ class Counters extends Component
         }
 
         Db::upsert(Table::MEMBERS, ['id' => $userId, $column => max(0, $delta)] + ($postedAt !== null ? ['lastPostAt' => $postedAt] : []), $update, [], true);
-        $this->_members[$userId] = true;
     }
 
     // Repair

@@ -127,7 +127,7 @@ class Notifications extends Component
             return $sent;
         }
 
-        $done = [(int)($author?->id ?? 0) => true];
+        $done = [(int)($author->id ?? 0) => true];
 
         if ($settings->notifyMentions) {
             foreach ($plugin->content->mentionedUsers((string)$post->source) as $user) {

@@ -346,6 +346,14 @@ class Moderation extends Component
             return false;
         }
 
+        // A forum moderator may not touch an existing ban whose scope is global or unknown.
+        $existing = $plugin->members->getBan($member);
+
+        if ($existing !== null && !$plugin->access->canModerateEverywhere($by)
+            && ($existing['bannedByGlobal'] === null || (bool)$existing['bannedByGlobal'])) {
+            return false;
+        }
+
         // A forum moderator may not ban another moderator; that is a decision for someone above both.
         if ($plugin->access->isModerator($member) && !$plugin->access->canModerateEverywhere($by)) {
             return false;
