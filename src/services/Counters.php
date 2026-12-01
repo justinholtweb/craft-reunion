@@ -51,6 +51,29 @@ class Counters extends Component
     /** @var array<int, bool> */
     private array $_members = [];
 
+    private ?\yii\db\Connection $_fresh = null;
+
+    /**
+     * A second connection, in autocommit, for the "what is the newest post now" reads.
+     *
+     * Inside the write transaction a plain SELECT reads the snapshot taken at the transaction's
+     * *first* read (MySQL's REPEATABLE READ) — before the topic lock was granted — so it can
+     * return a post that another transaction has since trashed, and the pointer is then written
+     * to name it. Each statement on this connection sees the latest committed data instead. It
+     * cannot see this transaction's own uncommitted changes, so callers exclude the post or
+     * topic being removed and overlay their own topic's current row explicitly. Other
+     * transactions' uncommitted changes are fixed by those transactions themselves: they take the
+     * same locks after us and run the same guarded update.
+     */
+    private function fresh(): \yii\db\Connection
+    {
+        if ($this->_fresh === null) {
+            $this->_fresh = clone Craft::$app->getDb();
+        }
+
+        return $this->_fresh;
+    }
+
     // Positions
     // -------------------------------------------------------------------------
 
@@ -130,7 +153,7 @@ class Counters extends Component
                 'topicCount' => $this->arith('topicCount', -1),
                 'postCount' => $this->arith('postCount', -$posts),
             ], ['id' => $leaving], [], false);
-            $this->recomputeForumPointers($leaving, 'lastTopicId', (int)$topic->id);
+            $this->recomputeForumPointers($leaving, 'lastTopicId', (int)$topic->id, (int)$topic->id);
         }
 
         if ($arriving !== []) {
@@ -200,7 +223,7 @@ class Counters extends Component
                 'topicCount' => $this->arith('topicCount', -1),
                 'postCount' => $this->arith('postCount', -(int)$row['postCount']),
             ], ['id' => $chain], [], false);
-            $this->recomputeForumPointers($chain, 'lastTopicId', $topicId);
+            $this->recomputeForumPointers($chain, 'lastTopicId', $topicId, $topicId);
         }
 
         if ($row['state'] === Topic::STATE_LIVE && !(bool)$row['isTrashed']) {
@@ -334,7 +357,7 @@ class Counters extends Component
                 if ($delta > 0) {
                     $this->advanceForumPointers($chain, $postId, $topicId, $postedAt);
                 } else {
-                    $this->recomputeForumPointers($chain, 'lastPostId', $postId);
+                    $this->recomputeForumPointers($chain, 'lastPostId', $postId, $topicId);
                 }
             }
         }
@@ -382,7 +405,7 @@ class Counters extends Component
                 $this->advanceForumPointers($chain, (int)$row['lastPostId'], $topicId, (string)$row['lastPostAt']);
             }
         } else {
-            $this->recomputeForumPointers($chain, 'lastTopicId', $topicId);
+            $this->recomputeForumPointers($chain, 'lastTopicId', $topicId, $topicId);
         }
     }
 
@@ -438,9 +461,10 @@ class Counters extends Component
             ->select(['id', 'postedAt', 'authorId'])
             ->from(Table::POSTS)
             ->where(['topicId' => $topicId, 'state' => Post::STATE_LIVE, 'isTrashed' => false])
+            ->andWhere(['not', ['id' => $removedPostId]])
             ->orderBy(['postedAt' => SORT_DESC, 'id' => SORT_DESC])
             ->limit(1)
-            ->one();
+            ->one($this->fresh());
 
         Db::update(Table::TOPICS, [
             'lastPostId' => $last['id'] ?? null,
@@ -465,12 +489,12 @@ class Counters extends Component
      *
      * @param int[] $chain
      */
-    private function recomputeForumPointers(array $chain, string $column, int $value): void
+    private function recomputeForumPointers(array $chain, string $column, int $value, int $ownTopicId): void
     {
         $affected = (new Query())->select(['id'])->from(Table::FORUMS)->where(['id' => $chain, $column => $value])->column();
 
         foreach ($affected as $forumId) {
-            $best = $this->newestTopicIn((int)$forumId);
+            $best = $this->newestTopicFresh((int)$forumId, $ownTopicId);
 
             Db::update(Table::FORUMS, [
                 'lastPostId' => $best['lastPostId'] ?? null,
@@ -490,6 +514,41 @@ class Counters extends Component
             'lastTopicId' => $best['id'] ?? null,
             'lastPostAt' => $best['lastPostAt'] ?? null,
         ], ['id' => $forumId], [], false);
+    }
+
+    /**
+     * The newest live topic below a forum, read on the fresh connection, with this transaction's
+     * own topic taken from *this* connection (the fresh one cannot see our uncommitted change).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function newestTopicFresh(int $forumId, int $ownTopicId): ?array
+    {
+        $subtree = Plugin::getInstance()->forums->getSubtreeIds($forumId);
+        $others = (new Query())
+            ->select(['id', 'lastPostId', 'lastPostAt'])
+            ->from(Table::TOPICS)
+            ->where(['forumId' => $subtree, 'state' => Topic::STATE_LIVE, 'isTrashed' => false])
+            ->andWhere(['not', ['lastPostId' => null]])
+            ->andWhere(['not', ['id' => $ownTopicId]])
+            ->orderBy(['lastPostAt' => SORT_DESC, 'lastPostId' => SORT_DESC])
+            ->limit(1)
+            ->one($this->fresh());
+        $others = is_array($others) ? $others : null;
+
+        $own = (new Query())->select(['id', 'lastPostId', 'lastPostAt', 'forumId', 'state', 'isTrashed'])->from(Table::TOPICS)->where(['id' => $ownTopicId])->one();
+
+        if (!is_array($own) || !$this->contributes($own) || $own['lastPostId'] === null || !in_array((int)$own['forumId'], $subtree, true)) {
+            return $others;
+        }
+
+        if ($others === null) {
+            return $own;
+        }
+
+        $cmp = strcmp((string)$own['lastPostAt'], (string)$others['lastPostAt']);
+
+        return $cmp > 0 || ($cmp === 0 && (int)$own['lastPostId'] > (int)$others['lastPostId']) ? $own : $others;
     }
 
     /** @return array<string, mixed>|null */

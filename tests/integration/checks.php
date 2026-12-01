@@ -974,7 +974,7 @@ check('digest: summary lists new posts in followed topics', function() use ($plu
     reply($bob, fresh_topic($mergeB->id), 'Digest-worthy reply');
     $summary = $plugin->digest->summaryFor($outsider, (new DateTime())->modify('-1 hour'));
 
-    return str_contains($summary, 'Merge target') && str_contains($summary, 'Digest-worthy') ?: 'merge=' . (int)str_contains($summary, 'Merge target') . ' worthy=' . (int)str_contains($summary, 'Digest-worthy') . ' len=' . strlen($summary);
+    return str_contains($summary, 'Merge target') && str_contains($summary, 'Digest\\-worthy') ?: 'merge=' . (int)str_contains($summary, 'Merge target') . ' worthy=' . (int)str_contains($summary, 'Digest-worthy') . ' len=' . strlen($summary);
 });
 check('digest: a member is claimed once per period', function() use ($plugin, $outsider) {
     $plugin->members->savePreferences($outsider, null, 'daily');
@@ -992,7 +992,7 @@ check('digest summary escapes Markdown in titles and excerpts', function() use (
     // Rendered the way Craft renders the email body: the member's brackets must stay literal text.
     $html = yii\helpers\Markdown::process($summary, 'gfm');
 
-    return str_contains($summary, '\\[evil\\]') && !preg_match('/href="javascript/i', $html);
+    return str_contains($summary, '\\[evil\\]') && !preg_match('/href="javascript/i', $html) ?: substr($summary, -400);
 });
 check('analytics overview has the numbers', function() use ($plugin) {
     $o = $plugin->analytics->overview(7);

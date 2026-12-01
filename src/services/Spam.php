@@ -257,9 +257,16 @@ class Spam extends Component
                 ],
             ]);
 
-            return trim((string)$response->getBody()) === 'true';
+            $answer = trim((string)$response->getBody());
+
+            if ($answer !== 'true' && $answer !== 'false') {
+                // "invalid" — a wrong key. Said without the key, and the post is let through.
+                Craft::warning('Akismet did not accept the API key, so the post was allowed.', Plugin::LOG_CATEGORY);
+            }
+
+            return $answer === 'true';
         } catch (Throwable $e) {
-            Craft::warning('Akismet could not be reached, so the post was allowed: ' . $e->getMessage(), Plugin::LOG_CATEGORY);
+            Craft::warning('Akismet could not be reached, so the post was allowed: ' . $this->redact($e, $key), Plugin::LOG_CATEGORY);
 
             return false;
         }
@@ -290,7 +297,22 @@ class Spam extends Component
                 ],
             ]);
         } catch (Throwable $e) {
-            Craft::warning('Could not send Akismet feedback: ' . $e->getMessage(), Plugin::LOG_CATEGORY);
+            Craft::warning('Could not send Akismet feedback: ' . $this->redact($e, $key), Plugin::LOG_CATEGORY);
         }
+    }
+
+    /**
+     * An exception, safe to log. The Akismet key is the *host name* of its API
+     * (`https://<key>.rest.akismet.com`), so Guzzle's messages carry it in the URL.
+     */
+    public function redact(Throwable $e, string $key): string
+    {
+        $message = get_class($e) . ': ' . $e->getMessage();
+
+        if ($key !== '') {
+            $message = str_replace([$key, rawurlencode($key)], '***', $message);
+        }
+
+        return $message;
     }
 }

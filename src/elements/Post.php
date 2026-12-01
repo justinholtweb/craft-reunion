@@ -77,6 +77,11 @@ class Post extends Element
     {
         parent::init();
         $this->_originalState = $this->state;
+        // Always queue the search index update, never write it inside the save transaction.
+        // Craft indexes inline on console requests, *after* afterSave() — i.e. after the topic
+        // row lock — while a restore indexes inline *before* afterRestore(). Those two orders
+        // deadlock against each other under concurrent posting; queueing removes one side.
+        $this->updateSearchIndexImmediately ??= false;
     }
 
     public static function displayName(): string

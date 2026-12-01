@@ -159,7 +159,7 @@ class Digest extends Component
 
     private function md(string $text): string
     {
-        return str_replace(['[', ']', '*', '_', '`', '<', '>'], ['\\[', '\\]', '\\*', '\\_', '\\`', '&lt;', '&gt;'], $text);
+        return \justinholtweb\reunion\helpers\Markdown::escape($text);
     }
 
     private function send(User $user, string $summary): bool
@@ -168,7 +168,7 @@ class Digest extends Component
 
         try {
             return Craft::$app->getMailer()->composeFromKey(Notifications::MESSAGE_DIGEST, [
-                'recipientName' => (string)($user->getFriendlyName() ?? $user->username),
+                'recipientName' => \justinholtweb\reunion\helpers\Markdown::escape((string)($user->getFriendlyName() ?? $user->username)),
                 'summary' => $summary,
                 'preferencesUrl' => $base !== '' ? UrlHelper::siteUrl($base . '/u/' . rawurlencode((string)$user->username)) : UrlHelper::siteUrl(),
             ])->setTo($user)->send();

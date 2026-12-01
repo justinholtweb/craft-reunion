@@ -342,7 +342,7 @@ class Moderation extends Component
     {
         $plugin = Plugin::getInstance();
 
-        if ($by === null || !$plugin->access->isModerator($by) || $member->admin || $member->id === $by->id) {
+        if ($by === null || !$plugin->access->isModerator($by) || $member->admin || $member->id === $by->id || $plugin->members->isBanned($by)) {
             return false;
         }
 
@@ -356,11 +356,33 @@ class Moderation extends Component
         return true;
     }
 
+    /**
+     * Lift a ban — with the same limits as placing one. Nobody lifts their own ban; only a global
+     * moderator lifts a moderator's ban, or a ban a global moderator placed.
+     */
     public function unban(User $member, ?User $by): bool
     {
         $plugin = Plugin::getInstance();
+        $access = $plugin->access;
 
-        if ($by === null || !$plugin->access->isModerator($by)) {
+        if ($by === null || !$access->isModerator($by) || $member->id === $by->id) {
+            return false;
+        }
+
+        if ($plugin->members->isBanned($by)) {
+            return false;
+        }
+
+        $everywhere = $access->canModerateEverywhere($by);
+
+        if (!$everywhere && $access->isModerator($member)) {
+            return false;
+        }
+
+        $ban = $plugin->members->getBan($member);
+        $placedBy = $ban !== null && $ban['bannedById'] !== null ? \Craft::$app->getUsers()->getUserById((int)$ban['bannedById']) : null;
+
+        if (!$everywhere && $placedBy !== null && $access->canModerateEverywhere($placedBy)) {
             return false;
         }
 

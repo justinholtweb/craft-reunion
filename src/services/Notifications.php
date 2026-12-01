@@ -10,6 +10,7 @@ use craft\elements\User;
 use craft\helpers\Queue;
 use justinholtweb\reunion\elements\Post;
 use justinholtweb\reunion\elements\Topic;
+use justinholtweb\reunion\helpers\Markdown as MarkdownHelper;
 use justinholtweb\reunion\jobs\SendNotifications;
 use justinholtweb\reunion\Plugin;
 use Throwable;
@@ -41,25 +42,25 @@ class Notifications extends Component
             [
                 'key' => self::MESSAGE_NEW_TOPIC,
                 'heading' => Craft::t('reunion', 'When a topic is started in a forum somebody follows'),
-                'subject' => 'New topic in {{ forumName }}: {{ topicTitle }}',
+                'subject' => 'New topic in {{ forumNamePlain }}: {{ topicTitlePlain }}',
                 'body' => "Hi {{ recipientName }},\n\n{{ authorName }} started a new topic in {{ forumName }}:\n\n**{{ topicTitle }}**\n\n> {{ excerpt }}\n\n[Read it]({{ url }})\n\n---\n\n[Stop following {{ forumName }}]({{ unsubscribeUrl }})",
             ],
             [
                 'key' => self::MESSAGE_NEW_REPLY,
                 'heading' => Craft::t('reunion', 'When somebody replies to a topic somebody follows'),
-                'subject' => 'Re: {{ topicTitle }}',
+                'subject' => 'Re: {{ topicTitlePlain }}',
                 'body' => "Hi {{ recipientName }},\n\n{{ authorName }} replied to **{{ topicTitle }}**:\n\n> {{ excerpt }}\n\n[Read the reply]({{ url }})\n\n---\n\n[Stop following this topic]({{ unsubscribeUrl }})",
             ],
             [
                 'key' => self::MESSAGE_MENTION,
                 'heading' => Craft::t('reunion', 'When a member is mentioned in a post'),
-                'subject' => '{{ authorName }} mentioned you in “{{ topicTitle }}”',
+                'subject' => '{{ authorNamePlain }} mentioned you in “{{ topicTitlePlain }}”',
                 'body' => "Hi {{ recipientName }},\n\n{{ authorName }} mentioned you in **{{ topicTitle }}**:\n\n> {{ excerpt }}\n\n[See the post]({{ url }})",
             ],
             [
                 'key' => self::MESSAGE_HELD,
                 'heading' => Craft::t('reunion', 'When a post is held for review (to moderators)'),
-                'subject' => 'Waiting for review: {{ topicTitle }}',
+                'subject' => 'Waiting for review: {{ topicTitlePlain }}',
                 'body' => "Hi {{ recipientName }},\n\nA post by {{ authorName }} in {{ forumName }} is waiting for review:\n\n**{{ topicTitle }}**\n\n> {{ excerpt }}\n\n[Review it]({{ url }})",
             ],
             [
@@ -204,12 +205,22 @@ class Notifications extends Component
         $forum = $topic->getForum();
         $url = $key === self::MESSAGE_HELD ? (string)$post->getCpEditUrl() : (string)$post->getUrl();
 
+        // Everything a member controls is Markdown-escaped for the body, which Craft renders as
+        // Markdown. Subjects are not rendered, so they get the `…Plain` copies.
+        $md = static fn(string $text) => MarkdownHelper::escape($text);
+        $title = (string)$topic->title;
+        $forumName = (string)$forum?->name;
+        $authorName = $post->getAuthorName();
+
         $variables = [
-            'recipientName' => (string)($to->getFriendlyName() ?? $to->username),
-            'authorName' => $post->getAuthorName(),
-            'topicTitle' => (string)$topic->title,
-            'forumName' => (string)$forum?->name,
-            'excerpt' => $plugin->content->excerpt((string)$post->bodyHtml, 300),
+            'recipientName' => $md((string)($to->getFriendlyName() ?? $to->username)),
+            'authorName' => $md($authorName),
+            'authorNamePlain' => $authorName,
+            'topicTitle' => $md($title),
+            'topicTitlePlain' => $title,
+            'forumName' => $md($forumName),
+            'forumNamePlain' => $forumName,
+            'excerpt' => $md($plugin->content->excerpt((string)$post->bodyHtml, 300)),
             'url' => $url,
             'unsubscribeUrl' => $target !== null ? (string)$plugin->subscriptions->unsubscribeUrl((int)$to->id, $target) : '',
         ];
