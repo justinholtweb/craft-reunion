@@ -10,7 +10,7 @@
             {% if topic.isClosed %}<span class="reunion-badge">{{ 'Closed'|t('reunion') }}</span>{% endif %}
             {% if topic.state != 'live' %}<span class="reunion-badge reunion-badge--warn">{{ topic.stateLabel }}</span>{% endif %}
         </h1>
-        <p class="reunion-muted">{{ '{n} replies · {v} views'|t('reunion', { n: topic.replyCount|number, v: topic.viewCount|number }) }}</p>
+        <p class="reunion-muted">{{ '{n, plural, =1{# reply} other{# replies}} · {v, plural, =1{# view} other{# views}}'|t('reunion', { n: topic.replyCount, v: topic.viewCount }) }}</p>
     </div>
     {% if me %}
         <div class="reunion-actions">

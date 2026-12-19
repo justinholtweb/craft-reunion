@@ -9,7 +9,7 @@
         {{ craft.reunion.avatar(author, 48) }}
         {% if author %}
             <a class="reunion-post__name" href="{{ craft.reunion.profileUrl(author) }}">{{ author.friendlyName }}</a>
-            <span class="reunion-muted">{{ '{n} posts'|t('reunion', { n: (stats.postCount ?? 0)|number }) }}</span>
+            <span class="reunion-muted">{{ '{n, plural, =1{# post} other{# posts}}'|t('reunion', { n: stats.postCount ?? 0 }) }}</span>
             {% if craft.reunion.allows('trustLevels') %}<span class="reunion-muted">{{ craft.reunion.trustLabel(stats.trust ?? 1) }}</span>{% endif %}
         {% else %}
             <span class="reunion-post__name">{{ 'Former member'|t('reunion') }}</span>
