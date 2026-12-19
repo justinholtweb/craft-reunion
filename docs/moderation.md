@@ -49,7 +49,7 @@ In this order, cheapest first.
 | The approval mode (first post or every post) | Held |
 | Trust level 0 (Pro) | Held |
 | Akismet says spam | Spam. If Akismet can't be reached, the post is let through |
-| Your `EVENT_CHECK_SPAM` handler | Can only make it stricter |
+| Your `EVENT_CHECK_SPAM` handler (Craft 5) or `CheckingSpam` listener (Craft 6) | Can only make it stricter |
 
 Held and spam posts tell the poster that their post will appear once a moderator has looked at
 it. Moderators always skip the checks.
@@ -69,5 +69,6 @@ automatically.
 ## Counts
 
 If counts ever look wrong (after an import, say, or a database restore), go to
-**Reunion → Forums → Check counters**, or run `php craft reunion/maintenance/audit`. Recounting
-rebuilds everything from the posts themselves.
+**Reunion → Forums → Check counters**, or run `php craft reunion/maintenance/audit`
+(`php artisan reunion:maintenance:audit` on Craft 6). Recounting rebuilds everything from the
+posts themselves.

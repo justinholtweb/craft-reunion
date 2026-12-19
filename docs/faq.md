@@ -30,7 +30,8 @@ Not in 5.0. Replies are flat and quotable, which keeps pagination, permalinks an
 ## Can I import from bbPress or phpBB?
 
 Not yet. Topics and posts are ordinary elements, so a migration script can create them, and
-`reunion/maintenance/recount` then makes every count right.
+`reunion/maintenance/recount` (`reunion:maintenance:recount` on Craft 6) then makes every
+count right.
 
 ## Memberz and Pigeon?
 
@@ -39,6 +40,9 @@ forum profiles link to the full Memberz profile and use its avatars. With
 [Pigeon](https://justinholt.com/plugins/craft-pigeon) installed and user-to-user threads on,
 profiles offer **Send a private message**. Reunion never writes to either plugin's data.
 
+On Craft 6, the integrations switch on once those plugins have Craft 6 versions. Until then
+profiles use Craft's own photo and initials, and the message button doesn't show.
+
 ## Is there GraphQL?
 
-Not in 5.0.0. The Twig API and element queries cover templates, and GraphQL is planned.
+Not yet. The template API and element queries cover templates, and GraphQL is planned.

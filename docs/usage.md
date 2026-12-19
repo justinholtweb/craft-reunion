@@ -2,7 +2,7 @@
 title: Templates and the Twig API
 slug: usage
 order: 30
-summary: The shipped front end and how to override one template at a time, the craft.reunion API, element queries, events and console commands.
+summary: The shipped front end and how to override one template at a time, in Twig or Blade, the craft.reunion API, element queries, events and console commands.
 ---
 
 ## The shipped front end
@@ -21,8 +21,11 @@ The single-letter prefixes mean no forum slug can ever collide with a topic or p
 
 ### Overriding templates
 
-Copy any file from `vendor/justinholtweb/craft-reunion/src/templates/_site/` to
-`templates/reunion/` and edit it there. Your copy wins and the rest keep working. Partials
+Copy any file from the plugin's templates to `templates/reunion/` and edit it there. They're in
+`vendor/justinholtweb/craft-reunion/src/templates/_site/` on Craft 5 and
+`vendor/justinholtweb/craft-reunion/resources/site/` on Craft 6. Your copy wins and the rest keep
+working. On Craft 6 an override can also be Blade: `templates/reunion/topic.blade.php` replaces
+`topic.twig` and gets the same variables. Partials
 (`_post`, `_topic-row`, `_forum-row`, `_composer`, `_pagination`, …) render through
 `craft.reunion.render()`, so they can be overridden one at a time too.
 
@@ -37,12 +40,14 @@ Call `{% do craft.reunion.registerAssets() %}` if you want the default styleshee
 with custom properties on `.reunion` (`--r-accent`, `--r-bg`, `--r-border` …), so most rebrands
 only need a few of those overridden.
 
-**One rule when you edit `_post.twig`:** print `post.body` (purified) and nothing else a member
-wrote with `|raw`.
+**One rule when you edit `_post.twig`:** print `post.body` (sanitized) and nothing else a member
+wrote with `|raw` (or `{!! !!}` in Blade).
 
 ## craft.reunion
 
-Every query it returns is already filtered to what the current visitor may see, **in SQL**.
+Every query it returns is already filtered to what the current visitor may see, **in SQL**. On
+Craft 6 the same API is a `reunion` global, so Blade templates use it too:
+`$reunion->latestTopics(5)`.
 
 ```twig
 {% for topic in craft.reunion.topics({ forum: 'general', limit: 5 }).forumOrder().all() %}
@@ -85,15 +90,38 @@ state and position are never read from the request.
 
 ## Events
 
+On Craft 5:
+
 - `Spam::EVENT_CHECK_SPAM` (`CheckSpamEvent`): set `state` to `pending` or `spam` to hold or
   reject a post. A handler can only make the verdict stricter.
 - `Posting::EVENT_AFTER_POST` (`PostEvent`): `topic`, `post`, `isNewTopic`, after the save.
 
+On Craft 6 they're event classes you listen for with `Event::listen()`:
+
+- `JustinHoltWeb\Reunion\Events\CheckingSpam`: `user`, `forum`, `title`, `source`, `kind`, and
+  the `state` and `reason` you may tighten.
+- `JustinHoltWeb\Reunion\Events\Posted`: `topic`, `post`, `isNewTopic`, after the save.
+
+Edits go through the same check: a member's edit that the check rejects is held, and so is its
+topic when it's the opening post.
+
 ## Console
+
+On Craft 5:
 
 ```sh
 php craft reunion/maintenance/audit     # compare every counter with the posts; exit 65 on disagreement
 php craft reunion/maintenance/recount   # rebuild every counter and pointer from source
 php craft reunion/digest/send           # Pro digests (hourly from cron)
-php craft resave/reunion-posts          # re-render and re-purify every post body
+php craft resave/reunion-posts          # re-render and re-sanitize every post body
+```
+
+On Craft 6 they're Artisan commands. The Craft 5 names still work through `php craft`.
+
+```sh
+php artisan reunion:maintenance:audit
+php artisan reunion:maintenance:recount
+php artisan reunion:digest:send         # also on Laravel's scheduler, hourly
+php artisan reunion:resave:posts        # takes Craft's resave options, plus --topic-id
+php artisan reunion:resave:topics       # plus --forum-id
 ```
