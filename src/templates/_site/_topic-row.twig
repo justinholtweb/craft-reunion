@@ -15,7 +15,7 @@
     </div>
     <div class="reunion-topic-row__counts">
         <span><strong>{{ topic.replyCount|number }}</strong> {{ topic.replyCount == 1 ? 'reply'|t('reunion') : 'replies'|t('reunion') }}</span>
-        <span class="reunion-muted">{{ '{n} views'|t('reunion', { n: topic.viewCount|number }) }}</span>
+        <span class="reunion-muted">{{ '{n, plural, =1{# view} other{# views}}'|t('reunion', { n: topic.viewCount }) }}</span>
     </div>
     <div class="reunion-topic-row__last reunion-muted">
         {% if topic.lastPostAt %}<time datetime="{{ topic.lastPostAt|atom }}">{{ topic.lastPostAt|timestamp('short') }}</time>{% endif %}

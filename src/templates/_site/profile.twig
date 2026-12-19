@@ -6,8 +6,8 @@
         <p class="reunion-muted">
             @{{ member.username }}
             · {{ 'Joined {date}'|t('reunion', { date: member.dateCreated|date('medium') }) }}
-            · {{ '{n} posts'|t('reunion', { n: (stats.postCount ?? 0)|number }) }}
-            · {{ '{n} topics'|t('reunion', { n: (stats.topicCount ?? 0)|number }) }}
+            · {{ '{n, plural, =1{# post} other{# posts}}'|t('reunion', { n: stats.postCount ?? 0 }) }}
+            · {{ '{n, plural, =1{# topic} other{# topics}}'|t('reunion', { n: stats.topicCount ?? 0 }) }}
             {% if craft.reunion.allows('trustLevels') %} · {{ craft.reunion.trustLabel(trust) }}{% endif %}
             {% if banned %} · <span class="reunion-badge reunion-badge--bad">{{ 'Banned'|t('reunion') }}</span>{% endif %}
         </p>

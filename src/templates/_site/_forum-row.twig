@@ -11,8 +11,8 @@
         {% endif %}
     </div>
     <div class="reunion-forum-row__counts">
-        <span><strong>{{ forum.topicCount|number }}</strong> {{ 'topics'|t('reunion') }}</span>
-        <span><strong>{{ forum.postCount|number }}</strong> {{ 'posts'|t('reunion') }}</span>
+        <span><strong>{{ forum.topicCount|number }}</strong> {{ forum.topicCount == 1 ? 'topic'|t('reunion') : 'topics'|t('reunion') }}</span>
+        <span><strong>{{ forum.postCount|number }}</strong> {{ forum.postCount == 1 ? 'post'|t('reunion') : 'posts'|t('reunion') }}</span>
     </div>
     <div class="reunion-forum-row__last">
         {% set lastTopic = forum.lastTopicId ? craft.reunion.topics({ id: forum.lastTopicId }).one() : null %}
