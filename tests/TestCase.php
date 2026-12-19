@@ -6,6 +6,7 @@ namespace JustinHoltWeb\Reunion\Tests;
 
 use CraftCms\Cms\Edition;
 use CraftCms\Cms\Plugin\Testing\PluginTestCase;
+use CraftCms\Cms\Support\Facades\Plugins;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use JustinHoltWeb\Reunion\Reunion;
@@ -78,16 +79,25 @@ abstract class TestCase extends PluginTestCase
         }
     }
 
-    /** Reunion Pro, in memory only (the edition lives in project config otherwise). */
+    /**
+     * Reunion Pro. Switched through Craft, so the edition is in the (rolled-back) project config
+     * too: a request re-applies the stored edition, and an in-memory switch alone would turn
+     * every HTTP test into a Lite one.
+     */
     protected function pro(): void
     {
-        Reunion::getInstance()->edition = Reunion::EDITION_PRO;
-        $this->resetServices();
+        $this->edition(Reunion::EDITION_PRO);
     }
 
     protected function lite(): void
     {
-        Reunion::getInstance()->edition = Reunion::EDITION_LITE;
+        $this->edition(Reunion::EDITION_LITE);
+    }
+
+    private function edition(string $edition): void
+    {
+        Plugins::switchEdition('reunion', $edition);
+        Reunion::getInstance()->edition = $edition;
         $this->resetServices();
     }
 

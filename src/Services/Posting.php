@@ -198,17 +198,17 @@ class Posting
             [$state] = $plugin->spam->verdict(
                 $user,
                 $forum,
-                (string) ($title ?? ($post->position === 1 ? $topic?->title : '')),
+                (string) ($title ?? ($post->position === 1 ? $topic->title : '')),
                 $source,
                 $post->position === 1 ? Spam::KIND_TOPIC : Spam::KIND_REPLY,
                 (int) $post->id,
             );
             $rank = [Post::STATE_LIVE => 0, Post::STATE_PENDING => 1, Post::STATE_SPAM => 2];
 
-            if (($rank[$state] ?? 0) > ($rank[$post->state] ?? 0)) {
+            if ($rank[$state] > ($rank[$post->state] ?? 0)) {
                 $post->state = $state;
 
-                if ($post->position === 1 && $topic !== null && ($rank[$state] ?? 0) > ($rank[$topic->state] ?? 0)) {
+                if ($post->position === 1 && $rank[$state] > ($rank[$topic->state] ?? 0)) {
                     $topic->state = $state;
                     $topicChanged = true;
                 }
