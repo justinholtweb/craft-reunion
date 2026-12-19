@@ -1,8 +1,8 @@
-<p align="center"><img src="src/icon.svg" width="96" alt="Reunion"></p>
+<p align="center"><img src="resources/icon.svg" width="96" alt="Reunion"></p>
 
 <h1 align="center">Reunion</h1>
 
-<p align="center">A discussion forum for Craft CMS 5. The Craft answer to bbPress.</p>
+<p align="center">A discussion forum for Craft CMS 5 and 6. The Craft answer to bbPress.</p>
 
 ---
 
@@ -18,21 +18,35 @@ Reunion is a forum built from Craft's own parts:
 - **Members are Craft users** and **access is Craft user groups and permissions**. There are
   per-forum moderators and, on Pro, forums restricted to the groups you choose.
 - **Forums are project config**, so your forum structure deploys like sections do.
-- **Every post body is hostile.** Members write Markdown. HTMLPurifier then applies an allowlist,
-  and the purified result is the only member content ever printed raw.
+- **Every post body is hostile.** Members write Markdown. An HTML sanitizer then applies an
+  allowlist, and the sanitized result is the only member content ever printed raw.
 - **Counters stay right under load.** Topic, forum and member counts and last-post pointers are
   kept by SQL arithmetic and compare-and-set under a per-topic row lock. A test suite posts and
   trashes from eight processes at once and checks the counts.
 
 ## Requirements
 
-Craft CMS 5.3 or later, PHP 8.2 or later. Nothing else.
+| | Reunion 5 | Reunion 6 (beta) |
+| --- | --- | --- |
+| Craft CMS | 5.3 or later | 6.0 or later |
+| PHP | 8.2 or later | 8.5 or later |
+
+Nothing else.
 
 ## Installation
 
+On Craft 5:
+
 ```sh
-composer require justinholtweb/craft-reunion
+composer require justinholtweb/craft-reunion:^5.0
 php craft plugin/install reunion
+```
+
+On Craft 6:
+
+```sh
+composer require "justinholtweb/craft-reunion:^6.0@beta"
+php artisan craft:plugin:install reunion
 ```
 
 Visit `/forums`. One category and one forum are created for you.
@@ -49,8 +63,18 @@ analytics. Nothing is deleted on a downgrade.
 
 ## Documentation
 
-See [`docs/`](docs): installation, configuration, templating and the Twig API, moderation and
-permissions, and the FAQ.
+See [`docs/`](docs): installation, configuration, templating and the template API, moderation and
+permissions, and the FAQ. Moving a site from Craft 5 to Craft 6? See [UPGRADING.md](UPGRADING.md).
+
+## Troubleshooting
+
+- **`/forums` is a 404.** Check **Reunion → Settings**: an empty forum path switches the shipped
+  pages off. On Craft 6, if you cache routes (`php artisan route:cache`), rebuild the cache after
+  changing the path.
+- **Counts look wrong after an import or a manual database edit.** Run the audit, then the
+  recount (see [Console](docs/usage.md#console)).
+- **A member's post disappeared.** It was probably held for review. It's in **Reunion → Posts →
+  Awaiting review**.
 
 ## License
 

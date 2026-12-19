@@ -1,5 +1,29 @@
 # Release Notes for Reunion
 
+## 6.0.0-beta.1 - 2026-12-19
+
+Reunion for Craft 6: everything in 5.0.0 below, as a native Craft 6 plugin on Laravel. Upgrading
+a Craft 5 site is covered in [UPGRADING.md](https://github.com/justinholtweb/craft-reunion/blob/6.0.0/UPGRADING.md).
+
+### Added
+
+- A `reunion` template global, so Blade templates have the same API as `craft.reunion`.
+- Template overrides in Blade: `templates/reunion/<name>.blade.php` replaces a shipped template.
+- `JustinHoltWeb\Reunion\Events\CheckingSpam` and `Posted` event classes.
+- The digest is registered with Laravel's scheduler.
+
+### Changed
+
+- Requires Craft CMS 6.0 and PHP 8.5.
+- Console commands are Artisan commands (`reunion:maintenance:recount` and the rest). The Craft 5
+  names still work through `php craft`.
+- Markdown is rendered with league/commonmark and sanitized with Symfony's HTML sanitizer. Stored
+  posts re-render when they're next shown. HTML typed into a post now shows as text.
+- A member's edit goes through the spam checks, and an edit that fails them is held.
+- Signed links and form stamps use `APP_KEY`.
+- The topic and post indexes are Craft 6's element index, and settings are on Craft's plugin
+  settings screen.
+
 ## 5.0.0 - Unreleased
 ### Added
 
