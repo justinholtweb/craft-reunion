@@ -1,0 +1,101 @@
+{#
+ # A topic and its posts, with the moderation tools. Rendered by CpController::topic().
+ #
+ # Every button is its own form posting to the moderation endpoints (actions/reunion/moderate/*),
+ # which check access per element again. Nothing nests.
+ #}
+{% import 'reunion/_partials/macros' as ui %}
+{% set topicParams = { topicId: topic.id } %}
+
+<div class="reunion-cp">
+    <p class="reunion-meta">
+        {{ ui.state(topic) }}
+        {% if topic.trashed %}<span class="reunion-tag">{{ 'In the trash'|t('reunion') }}</span>{% endif %}
+        {% if topic.isClosed %}<span class="reunion-tag">{{ 'Closed'|t('reunion') }}</span>{% endif %}
+        {% if topic.stickiness == 2 %}<span class="reunion-tag">{{ 'Pinned everywhere'|t('reunion') }}</span>{% elseif topic.stickiness == 1 %}<span class="reunion-tag">{{ 'Sticky'|t('reunion') }}</span>{% endif %}
+        &middot; {{ forum.name ?? '' }}
+        &middot; {{ 'Started by {name}'|t('reunion', { name: topic.authorName }) }}
+        &middot; {{ '{n} posts'|t('reunion', { n: topic.postCount }) }}
+        &middot; {{ '{n} views'|t('reunion', { n: topic.viewCount }) }}
+    </p>
+
+    <div class="reunion-toolbar">
+        {% if topic.trashed %}
+            {{ ui.action(actions.restore, 'Restore'|t('reunion'), topicParams, { redirect: here }) }}
+        {% else %}
+            {% if topic.state != 'live' %}
+                {{ ui.action(actions.state, 'Approve'|t('reunion'), topicParams|merge({ state: 'live' }), { redirect: here, variant: 'primary' }) }}
+            {% endif %}
+            {% if topic.state != 'spam' %}
+                {{ ui.action(actions.state, 'Spam'|t('reunion'), topicParams|merge({ state: 'spam' }), { redirect: here, confirm: 'Mark this topic as spam?'|t('reunion') }) }}
+            {% endif %}
+            {{ ui.action(actions.close, topic.isClosed ? 'Reopen'|t('reunion') : 'Close'|t('reunion'), topicParams|merge({ closed: topic.isClosed ? 0 : 1 }), { redirect: here }) }}
+            {{ ui.action(actions.stick, topic.stickiness == 1 ? 'Unstick'|t('reunion') : 'Make sticky'|t('reunion'), topicParams|merge({ stickiness: topic.stickiness == 1 ? 0 : 1 }), { redirect: here }) }}
+            {% if canPinEverywhere %}
+                {{ ui.action(actions.stick, topic.stickiness == 2 ? 'Unpin'|t('reunion') : 'Pin everywhere'|t('reunion'), topicParams|merge({ stickiness: topic.stickiness == 2 ? 0 : 2 }), { redirect: here }) }}
+            {% endif %}
+            {{ ui.action(actions.trash, 'Trash'|t('reunion'), topicParams, { redirect: here, variant: 'danger', confirm: 'Move this topic to the trash?'|t('reunion') }) }}
+        {% endif %}
+    </div>
+
+    {% if not topic.trashed and moveTargets|length > 1 %}
+        <form method="post" action="{{ actions.move }}" accept-charset="UTF-8" class="reunion-move">
+            {{ csrfInput() }}
+            {{ redirectInput(here) }}
+            {{ hiddenInput('topicId', topic.id) }}
+            <label for="reunion-move-forum" class="reunion-light">{{ 'Move to'|t('reunion') }}</label>
+            <select id="reunion-move-forum" name="forumId" class="reunion-select">
+                {% for target in moveTargets %}
+                    <option value="{{ target.value }}" {{ target.value == topic.forumId ? 'selected' }}>{{ target.label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="reunion-btn">{{ 'Move'|t('reunion') }}</button>
+        </form>
+    {% endif %}
+
+    <h2>{{ 'Posts'|t('reunion') }}</h2>
+
+    <div class="reunion-posts">
+        {% for post in posts %}
+            {% set postParams = { topicId: topic.id, postId: post.id } %}
+            <article class="reunion-post" id="post-{{ post.id }}">
+                <div class="reunion-post__meta">
+                    <strong>#{{ post.position }}</strong>
+                    {{ post.authorName }}
+                    &middot; {{ post.postedAt ? post.postedAt|datetime('short') }}
+                    &middot; {{ ui.state(post) }}
+                    {% if post.trashed %}<span class="reunion-tag">{{ 'In the trash'|t('reunion') }}</span>{% endif %}
+                    {% if edits[post.id] is defined %}&middot; {{ 'Edited {n} times'|t('reunion', { n: edits[post.id] }) }}{% endif %}
+                    {% if post.ipHash %}&middot; <code title="{{ 'Salted IP hash'|t('reunion') }}">{{ post.ipHash[:10] }}</code>{% endif %}
+                </div>
+                <div class="reunion-post__body">{{ post.body }}</div>
+                {% if post.position > 1 %}
+                    <div class="reunion-toolbar">
+                        {% set postHere = here ~ '#post-' ~ post.id %}
+                        {% if post.trashed %}
+                            {{ ui.action(actions.restore, 'Restore'|t('reunion'), postParams, { redirect: postHere, small: true }) }}
+                        {% else %}
+                            {% if post.state != 'live' %}
+                                {{ ui.action(actions.state, 'Approve'|t('reunion'), postParams|merge({ state: 'live' }), { redirect: postHere, small: true, variant: 'primary' }) }}
+                            {% endif %}
+                            {% if post.state != 'spam' %}
+                                {{ ui.action(actions.state, 'Spam'|t('reunion'), postParams|merge({ state: 'spam' }), { redirect: postHere, small: true }) }}
+                            {% endif %}
+                            {{ ui.action(actions.trash, 'Trash'|t('reunion'), postParams, { redirect: here, small: true, variant: 'danger', confirm: 'Move this post to the trash?'|t('reunion') }) }}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </article>
+        {% else %}
+            <p class="reunion-light">{{ 'This topic has no posts.'|t('reunion') }}</p>
+        {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+        <nav class="reunion-pages" aria-label="{{ 'Pages'|t('reunion') }}">
+            {% for p in 1..pages %}
+                <a class="reunion-btn reunion-btn--small {{ p == page ? 'is-active' }}" href="{{ cpUrl('reunion/topics/' ~ topic.id, p > 1 ? { page: p } : {}) }}"{% if p == page %} aria-current="page"{% endif %}>{{ p }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+</div>

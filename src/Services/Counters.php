@@ -7,8 +7,8 @@ namespace JustinHoltWeb\Reunion\Services;
 use CraftCms\Cms\Database\Table as CraftTable;
 use CraftCms\Cms\Support\Query;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Facades\DB;
 use JustinHoltWeb\Reunion\Elements\Post;
 use JustinHoltWeb\Reunion\Elements\Topic;
@@ -609,7 +609,9 @@ class Counters
 
         $now = ReunionDb::now();
         $insert = ReunionDb::stamp(Table::MEMBERS, ['id' => $userId, $column => max(0, $delta)] + ($postedAt !== null ? ['lastPostAt' => $postedAt] : []));
-        $update = [$column => $this->arith($column, $delta), 'dateUpdated' => $now];
+        // Qualified: Postgres reads a bare column inside ON CONFLICT DO UPDATE as ambiguous between
+        // the existing row and the proposed one.
+        $update = [$column => $this->arith(Table::MEMBERS.'.'.$column, $delta), 'dateUpdated' => $now];
 
         if ($postedAt !== null) {
             $update['lastPostAt'] = $postedAt;

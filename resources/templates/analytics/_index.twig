@@ -1,0 +1,59 @@
+{#
+ # Forum analytics (Pro). Rendered by CpController::analytics(). Bars use height classes in 5%
+ # steps, because CP templates carry no inline styles.
+ #}
+<div class="reunion-cp">
+    {% if not available %}
+        {% include 'reunion/_partials/pro' with {
+            feature: 'Posts per day, active members, unanswered topics, median time to first reply and the busiest forums.'|t('reunion'),
+            proFeatures: proFeatures,
+        } only %}
+    {% else %}
+        <nav class="reunion-toolbar" aria-label="{{ 'Period'|t('reunion') }}">
+            {% for d in [7, 30, 90] %}
+                <a class="reunion-btn reunion-btn--small {{ d == days ? 'is-active' }}" href="{{ cpUrl('reunion/analytics', { days: d }) }}"{% if d == days %} aria-current="page"{% endif %}>{{ '{n} days'|t('reunion', { n: d }) }}</a>
+            {% endfor %}
+        </nav>
+
+        <div class="reunion-stats">
+            <div><div class="reunion-stat">{{ stats.posts|number }}</div><div class="reunion-light">{{ 'Posts'|t('reunion') }}</div></div>
+            <div><div class="reunion-stat">{{ stats.newTopics|number }}</div><div class="reunion-light">{{ 'New topics'|t('reunion') }}</div></div>
+            <div><div class="reunion-stat">{{ stats.activeMembers|number }}</div><div class="reunion-light">{{ 'Active members'|t('reunion') }}</div></div>
+            <div><div class="reunion-stat">{{ stats.unanswered|number }}</div><div class="reunion-light">{{ 'Unanswered topics'|t('reunion') }}</div></div>
+            <div><div class="reunion-stat">{{ stats.medianFirstReplyMinutes is null ? '—' : '{n} min'|t('reunion', { n: stats.medianFirstReplyMinutes }) }}</div><div class="reunion-light">{{ 'Median first reply'|t('reunion') }}</div></div>
+            <div><div class="reunion-stat">{{ stats.held|number }}</div><div class="reunion-light">{{ 'Awaiting review'|t('reunion') }}</div></div>
+        </div>
+
+        <section>
+            <h2>{{ 'Posts per day'|t('reunion') }}</h2>
+            <div class="reunion-bars" role="img" aria-label="{{ 'Posts per day'|t('reunion') }}">
+                {% for day, n in stats.perDay %}
+                    <div class="reunion-bar" title="{{ day }}: {{ n }}"><span class="reunion-bar__fill reunion-h-{{ (n * 20 / max(1, stats.maxPerDay))|round }}"></span></div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <div class="reunion-two">
+            <section>
+                <h2>{{ 'Busiest forums'|t('reunion') }}</h2>
+                <table class="reunion-table"><tbody>
+                    {% for row in stats.topForums %}
+                        <tr><th scope="row">{{ row.forum.name }}</th><td class="reunion-num">{{ row.posts|number }}</td></tr>
+                    {% else %}
+                        <tr><td class="reunion-light">{{ 'No posts in this period.'|t('reunion') }}</td></tr>
+                    {% endfor %}
+                </tbody></table>
+            </section>
+            <section>
+                <h2>{{ 'Busiest topics'|t('reunion') }}</h2>
+                <table class="reunion-table"><tbody>
+                    {% for topic in stats.topTopics %}
+                        <tr><th scope="row"><a href="{{ topic.cpEditUrl }}">{{ topic.title }}</a></th><td class="reunion-num">{{ topic.postCount|number }}</td></tr>
+                    {% else %}
+                        <tr><td class="reunion-light">{{ 'No activity in this period.'|t('reunion') }}</td></tr>
+                    {% endfor %}
+                </tbody></table>
+            </section>
+        </div>
+    {% endif %}
+</div>

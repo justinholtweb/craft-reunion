@@ -1,0 +1,31 @@
+{% set pageTitle = 'Edit post'|t('reunion') %}
+{% set noindex = true %}
+{{ craft.reunion.render('_breadcrumbs', { forum: forum }) }}
+<h1 class="reunion-title">{{ 'Edit post'|t('reunion') }}</h1>
+<p><a href="{{ post.url }}">{{ topic.title }}</a></p>
+
+{% set values = draft.values ?? {} %}
+{% set errors = draft.errors ?? {} %}
+<form method="post" accept-charset="UTF-8" class="reunion-form">
+    {{ csrfInput() }}
+    {{ actionInput('reunion/post/edit') }}
+    {{ hiddenInput('postId', post.id) }}
+
+    {% if post.position == 1 %}
+        <div class="reunion-field{{ errors.title is defined ? ' has-errors' }}">
+            <label for="reunion-title">{{ 'Title'|t('reunion') }}</label>
+            <input type="text" id="reunion-title" name="title" required maxlength="{{ craft.reunion.settings.maxTitleLength }}" value="{{ values.title ?? topic.title }}">
+            {% for error in errors.title ?? [] %}<p class="reunion-error">{{ error }}</p>{% endfor %}
+        </div>
+    {% endif %}
+
+    {{ craft.reunion.render('_composer', { value: values.body ?? post.source, errors: errors.body ?? [], rows: 12 }) }}
+
+    <div class="reunion-field">
+        <label for="reunion-reason">{{ 'Reason for the edit (optional)'|t('reunion') }}</label>
+        <input type="text" id="reunion-reason" name="reason" maxlength="255">
+    </div>
+
+    <button type="submit" class="reunion-button reunion-button--primary">{{ 'Save'|t('reunion') }}</button>
+    <a class="reunion-button" href="{{ post.url }}">{{ 'Cancel'|t('reunion') }}</a>
+</form>

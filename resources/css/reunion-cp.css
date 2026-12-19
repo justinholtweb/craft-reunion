@@ -1,0 +1,416 @@
+/*
+ * Reunion control panel styles, for the screens rendered from Twig partials (topic view, members,
+ * reports, analytics, the Pro panel). Craft 6's CP no longer ships Craft 5's `table.data`, `.pane`,
+ * `.btn.small` or `.status` styles to plugin partials, so everything here is scoped to
+ * `.reunion-cp` and drawn from the CP's `--c-*` tokens, with fallbacks for any that are missing.
+ */
+
+.reunion-cp {
+    --reunion-border: var(--c-color-border-quiet, #e3e5e8);
+    --reunion-muted: var(--c-text-quiet, #606d7b);
+    --reunion-surface: var(--c-surface-default, #fff);
+    --reunion-sunken: var(--c-surface-sunken, #f3f4f6);
+    --reunion-radius: var(--c-radius-md, 6px);
+    --reunion-gap: var(--c-spacing-md, 12px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--c-spacing-lg, 18px);
+}
+
+.reunion-cp h2 {
+    margin: var(--c-spacing-md, 12px) 0 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.reunion-cp p {
+    margin: 0;
+}
+
+.reunion-light {
+    color: var(--reunion-muted);
+}
+
+.reunion-cp code {
+    font-size: 0.92em;
+}
+
+/* Buttons ---------------------------------------------------------------- */
+
+.reunion-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--c-size-control-md, 34px);
+    padding: 0 12px;
+    border: 1px solid var(--c-color-border-normal, #cdd2d8);
+    border-radius: var(--reunion-radius);
+    background: var(--c-color-fill-quiet, #f3f4f6);
+    color: var(--c-text-default, #1f2937);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.reunion-btn:hover {
+    background: var(--c-color-fill-normal, #e5e7eb);
+    text-decoration: none;
+}
+
+.reunion-btn:focus-visible {
+    outline: var(--c-focus-outline-width, 2px) solid var(--c-color-accent-border-loud, #2563eb);
+    outline-offset: 1px;
+}
+
+.reunion-btn--small {
+    min-height: var(--c-size-control-sm, 26px);
+    padding: 0 8px;
+    font-size: 12px;
+}
+
+.reunion-btn--primary {
+    border-color: var(--c-color-accent-border-loud, #2563eb);
+    background: var(--c-color-accent-fill-loud, #2563eb);
+    color: var(--c-color-accent-on-loud, #fff);
+}
+
+.reunion-btn--primary:hover {
+    background: var(--c-color-accent-fill-loud, #1d4ed8);
+    filter: brightness(0.95);
+}
+
+.reunion-btn--danger {
+    color: var(--c-color-danger-text, #b91c1c);
+}
+
+.reunion-btn.is-active {
+    border-color: var(--c-color-accent-border-loud, #2563eb);
+    background: var(--c-color-accent-fill-quiet, #eff6ff);
+    color: var(--c-color-accent-on-quiet, #1e40af);
+}
+
+/* One form per action: inline, so a row of them reads as a toolbar. */
+.reunion-inline-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.reunion-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Tags, statuses, meta --------------------------------------------------- */
+
+.reunion-tag {
+    display: inline-block;
+    margin-inline-start: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--c-color-neutral-fill-quiet, #f3f4f6);
+    color: var(--c-color-on-quiet, #374151);
+    font-size: 11px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.reunion-status {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 4px;
+    border-radius: 50%;
+    background: var(--c-color-neutral-border-normal, #9ca3af);
+    vertical-align: middle;
+}
+
+.reunion-status--live {
+    background: var(--c-color-success-fill-loud, #16a34a);
+}
+
+.reunion-status--pending {
+    background: var(--c-color-warning-fill-loud, #ea580c);
+}
+
+.reunion-status--spam {
+    background: var(--c-color-danger-fill-loud, #dc2626);
+}
+
+.reunion-meta {
+    color: var(--reunion-muted);
+}
+
+/* Notices ---------------------------------------------------------------- */
+
+.reunion-notice {
+    padding: 10px 14px;
+    border: 1px solid var(--c-color-info-border-quiet, #bfdbfe);
+    border-radius: var(--reunion-radius);
+    background: var(--c-color-info-fill-quiet, #eff6ff);
+    color: var(--c-color-info-on-quiet, #1e3a8a);
+}
+
+.reunion-notice--warning {
+    border-color: var(--c-color-warning-border-quiet, #fed7aa);
+    background: var(--c-color-warning-fill-quiet, #fff7ed);
+    color: var(--c-color-warning-on-quiet, #7c2d12);
+}
+
+/* Posts in the topic view and the report queue --------------------------- */
+
+.reunion-post {
+    padding: 14px 16px;
+    border: 1px solid var(--reunion-border);
+    border-radius: var(--reunion-radius);
+    background: var(--reunion-surface);
+    scroll-margin-top: 80px;
+}
+
+.reunion-post:target {
+    border-color: var(--c-color-accent-border-loud, #2563eb);
+}
+
+.reunion-post__meta {
+    margin-block-end: 8px;
+    color: var(--reunion-muted);
+    font-size: 12px;
+}
+
+.reunion-post__body {
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.reunion-post__body > :first-child {
+    margin-top: 0;
+}
+
+.reunion-post__body > :last-child {
+    margin-bottom: 0;
+}
+
+.reunion-post__body blockquote {
+    margin: 8px 0;
+    padding-inline-start: 10px;
+    border-inline-start: 3px solid var(--reunion-border);
+    color: var(--reunion-muted);
+}
+
+.reunion-post__body pre {
+    padding: 8px;
+    overflow: auto;
+    background: var(--reunion-sunken);
+}
+
+.reunion-post__body img {
+    max-width: 100%;
+    height: auto;
+}
+
+.reunion-post .reunion-toolbar {
+    margin-block-start: 10px;
+}
+
+.reunion-posts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.reunion-reports {
+    margin: 10px 0 0;
+    padding-inline-start: 18px;
+    list-style: disc;
+}
+
+/* Tables ------------------------------------------------------------------ */
+
+.reunion-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--reunion-border);
+    border-radius: var(--reunion-radius);
+    background: var(--reunion-surface);
+}
+
+.reunion-table th,
+.reunion-table td {
+    padding: 8px 12px;
+    border-block-end: 1px solid var(--reunion-border);
+    text-align: start;
+    vertical-align: middle;
+}
+
+.reunion-table thead th {
+    background: var(--reunion-sunken);
+    color: var(--reunion-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.reunion-table tbody th {
+    font-weight: 600;
+}
+
+.reunion-table tbody tr:last-child > * {
+    border-block-end: 0;
+}
+
+.reunion-table .reunion-num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Forms -------------------------------------------------------------------- */
+
+.reunion-search,
+.reunion-move {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.reunion-input,
+.reunion-select {
+    min-height: var(--c-size-control-md, 34px);
+    padding: 0 10px;
+    border: 1px solid var(--c-color-border-normal, #cdd2d8);
+    border-radius: var(--reunion-radius);
+    background: var(--c-form-control-fill, #fff);
+    color: inherit;
+    font: inherit;
+}
+
+.reunion-input {
+    min-width: min(320px, 100%);
+}
+
+/* Pagination ---------------------------------------------------------------- */
+
+.reunion-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+/* Analytics ----------------------------------------------------------------- */
+
+.reunion-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.reunion-stats > div {
+    padding: 14px 16px;
+    border: 1px solid var(--reunion-border);
+    border-radius: var(--reunion-radius);
+    background: var(--reunion-surface);
+}
+
+.reunion-stat {
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.reunion-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 120px;
+    padding: 8px;
+    border: 1px solid var(--reunion-border);
+    border-radius: var(--reunion-radius);
+}
+
+.reunion-bar {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    height: 100%;
+}
+
+.reunion-bar__fill {
+    display: block;
+    width: 100%;
+    border-radius: 2px 2px 0 0;
+    background: var(--c-color-accent-fill-loud, #3b82f6);
+}
+
+.reunion-two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.reunion-two h2 {
+    margin-block-end: 8px;
+}
+
+/* Bar heights in 5% steps: CP templates may not carry inline styles. */
+.reunion-h-0 { height: 0%; }
+.reunion-h-1 { height: 5%; }
+.reunion-h-2 { height: 10%; }
+.reunion-h-3 { height: 15%; }
+.reunion-h-4 { height: 20%; }
+.reunion-h-5 { height: 25%; }
+.reunion-h-6 { height: 30%; }
+.reunion-h-7 { height: 35%; }
+.reunion-h-8 { height: 40%; }
+.reunion-h-9 { height: 45%; }
+.reunion-h-10 { height: 50%; }
+.reunion-h-11 { height: 55%; }
+.reunion-h-12 { height: 60%; }
+.reunion-h-13 { height: 65%; }
+.reunion-h-14 { height: 70%; }
+.reunion-h-15 { height: 75%; }
+.reunion-h-16 { height: 80%; }
+.reunion-h-17 { height: 85%; }
+.reunion-h-18 { height: 90%; }
+.reunion-h-19 { height: 95%; }
+.reunion-h-20 { height: 100%; }
+
+/* The Pro panel --------------------------------------------------------------- */
+
+.reunion-pro {
+    max-width: 640px;
+    padding: 18px 20px;
+    border: 1px solid var(--reunion-border);
+    border-radius: var(--reunion-radius);
+    background: var(--reunion-surface);
+}
+
+.reunion-pro h2 {
+    margin-top: 0;
+}
+
+.reunion-pro p + p,
+.reunion-pro ul + p {
+    margin-top: 10px;
+}
+
+.reunion-pro ul {
+    margin: 10px 0;
+    padding-inline-start: 18px;
+    list-style: disc;
+}
+
+/* Forums index (a Ui screen): the counter tools under the table. */
+.reunion-counters {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.reunion-counters ul {
+    margin: 0;
+    padding-inline-start: 18px;
+    list-style: disc;
+}

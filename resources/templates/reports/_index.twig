@@ -1,0 +1,48 @@
+{#
+ # The report queue (Pro): open reports grouped by post, oldest first, limited to the forums the
+ # moderator moderates. Rendered by CpController::reports(). The variable is `reportQueue`, never
+ # `queue`, which is a Craft global.
+ #}
+{% import 'reunion/_partials/macros' as ui %}
+
+<div class="reunion-cp">
+    {% if not available %}
+        {% include 'reunion/_partials/pro' with {
+            feature: 'Members flag posts; enough flags hide a post until a moderator looks at it. Held posts still appear under Posts → Awaiting review on Lite.'|t('reunion'),
+            proFeatures: proFeatures,
+        } only %}
+    {% elseif reportQueue is empty %}
+        <p class="reunion-light">{{ 'Nothing has been reported.'|t('reunion') }}</p>
+    {% else %}
+        <div class="reunion-posts">
+            {% for item in reportQueue %}
+                {% set post = item.post %}
+                {% set params = { postId: post.id } %}
+                <article class="reunion-post">
+                    <div class="reunion-post__meta">
+                        <strong>{{ post.topic.title ?? '' }}</strong>
+                        &middot; {{ post.authorName }}
+                        &middot; {{ post.postedAt ? post.postedAt|datetime('short') }}
+                        &middot; {{ ui.state(post) }}
+                        &middot; <a href="{{ post.cpEditUrl }}">{{ 'Open'|t('reunion') }}</a>
+                    </div>
+                    <div class="reunion-post__body">{{ post.body }}</div>
+                    <ul class="reunion-reports">
+                        {% for report in item.reports %}
+                            <li>
+                                {{ reasons[report.reason] ?? report.reason }}{% if report.note %} — “{{ report.note }}”{% endif %}
+                                <span class="reunion-light">{{ report.dateCreated ? report.dateCreated|datetime('short') }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="reunion-toolbar">
+                        {{ ui.action(actions.resolve, 'Dismiss (keep the post)'|t('reunion'), params|merge({ status: 'dismissed' }), { redirect: 'reunion/reports', small: true }) }}
+                        {{ ui.action(actions.resolve, 'Uphold'|t('reunion'), params|merge({ status: 'upheld' }), { redirect: 'reunion/reports', small: true }) }}
+                        {{ ui.action(actions.state, 'Mark as spam'|t('reunion'), params|merge({ state: 'spam' }), { redirect: 'reunion/reports', small: true }) }}
+                        {{ ui.action(actions.trash, 'Trash'|t('reunion'), params, { redirect: 'reunion/reports', small: true, variant: 'danger', confirm: 'Move this post to the trash?'|t('reunion') }) }}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>

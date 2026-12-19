@@ -1,0 +1,33 @@
+{#
+ # Shared pieces of Reunion's CP partials.
+ #
+ # Craft 5 put a whole screen in one form and gave each button `.formsubmit` + `data-action` +
+ # `data-params`, which Craft's JS turned into a post. Craft 6 has no such helper, so each action
+ # is its own small form. They sit side by side, never inside one another.
+ #}
+
+{#
+ # One moderation action as a one-button form.
+ #
+ # url:     the action URL (from the controller, via action_url()).
+ # label:   the button text.
+ # params:  hidden fields, e.g. { topicId: 5, state: 'live' }.
+ # options: redirect (a CP path to come back to), confirm (a question to ask first),
+ #          variant ('primary' | 'danger'), small (bool).
+ #}
+{% macro action(url, label, params = {}, options = {}) %}
+    <form method="post" action="{{ url }}" accept-charset="UTF-8" class="reunion-inline-form"
+        {%- if options.confirm ?? false %} data-reunion-confirm="{{ options.confirm }}"{% endif %}>
+        {{ csrfInput() }}
+        {% if options.redirect ?? false %}{{ redirectInput(options.redirect) }}{% endif %}
+        {% for name, value in params %}{{ hiddenInput(name, value) }}{% endfor %}
+        <button type="submit" class="reunion-btn
+            {%- if options.small ?? false %} reunion-btn--small{% endif %}
+            {%- if options.variant ?? false %} reunion-btn--{{ options.variant }}{% endif %}">{{ label }}</button>
+    </form>
+{% endmacro %}
+
+{# A coloured dot for a topic or post state, followed by its label. #}
+{% macro state(element) %}
+    <span class="reunion-status reunion-status--{{ element.state }}" aria-hidden="true"></span>{{ element.stateLabel }}
+{% endmacro %}

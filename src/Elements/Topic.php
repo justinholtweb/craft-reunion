@@ -27,6 +27,7 @@ use JustinHoltWeb\Reunion\Elements\Queries\TopicQuery;
 use JustinHoltWeb\Reunion\Elements\Validation\TopicRules;
 use JustinHoltWeb\Reunion\Models\Forum;
 use JustinHoltWeb\Reunion\Reunion;
+use JustinHoltWeb\Reunion\Services\Counters;
 use JustinHoltWeb\Reunion\Support\Table;
 use Override;
 use Stringable;
@@ -45,12 +46,12 @@ use function CraftCms\Cms\t;
  * **Not localized**, no drafts, no revisions: a discussion happens once, in one language.
  *
  * **Counters and pointers are never written from here** after the insert. `postCount`,
- * `lastPosition`, `lastPost*` and `viewCount` belong to {@see \JustinHoltWeb\Reunion\Services\Counters},
+ * `lastPosition`, `lastPost*` and `viewCount` belong to {@see Counters},
  * which changes them with SQL arithmetic. Saving a topic to make it sticky would otherwise write
  * back the reply count it loaded a moment earlier and erase every reply that landed since.
  * State and forum changes go through compare-and-set updates for the same reason.
  */
-#[Ruleset(TopicRules::class)]
+#[Ruleset(TopicRules::class)] // @phpstan-ignore argument.type
 class Topic extends Element
 {
     public const string STATE_LIVE = 'live';

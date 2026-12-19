@@ -1,0 +1,6 @@
+{# Messages flashed by the last request. Reunion's writes flash `success` and `error` (Laravel's
+ # plain session keys on the front end); `notice` is read too for messages from elsewhere. #}
+{% set notice = session('success') ?? session('notice') %}
+{% set error = session('error') %}
+{% if notice %}<p class="reunion-flash reunion-flash--notice" role="status">{{ notice }}</p>{% endif %}
+{% if error %}<p class="reunion-flash reunion-flash--error" role="alert">{{ error }}</p>{% endif %}

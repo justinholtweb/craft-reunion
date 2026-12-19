@@ -118,6 +118,18 @@ class Reunion extends Plugin
         __DIR__.'/../resources/dist/site' => 'site',
     ];
 
+    /**
+     * The control panel's styles and its one script, which only asks for confirmation on forms
+     * marked `data-reunion-confirm`. Craft 6 loads these on every CP page.
+     */
+    protected array $styles = [
+        __DIR__.'/../resources/css/reunion-cp.css' => 'css/reunion-cp.css',
+    ];
+
+    protected array $scripts = [
+        __DIR__.'/../resources/js/reunion-cp.js' => 'js/reunion-cp.js',
+    ];
+
     /** @var list<class-string> */
     private const array SERVICES = [
         Forums::class, Access::class, Counters::class, Content::class, Posting::class, Spam::class,
@@ -227,6 +239,10 @@ class Reunion extends Plugin
         if (ProjectConfig::isApplyingExternalChanges()) {
             return;
         }
+
+        // Craft installs a plugin before it registers and boots it, so the forum handlers that
+        // mirror project config into rows aren't listening yet.
+        $this->registerProjectConfig();
 
         // One category and one forum, so the front end shows something on day one.
         if ($this->forums->getAllForums() === []) {
@@ -338,8 +354,15 @@ class Reunion extends Plugin
             ->when(fn () => $this->isPro());
     }
 
+    private bool $projectConfigRegistered = false;
+
     private function registerProjectConfig(): void
     {
+        if ($this->projectConfigRegistered) {
+            return;
+        }
+
+        $this->projectConfigRegistered = true;
         $forums = $this->forums;
 
         ProjectConfig::onAdd(Forums::CONFIG_KEY.'.{uid}', $forums->handleChangedForum(...))

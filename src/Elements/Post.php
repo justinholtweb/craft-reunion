@@ -48,7 +48,7 @@ use function CraftCms\Cms\t;
  * `position` is allocated inside the save transaction by incrementing the topic's
  * `lastPosition` — the row lock serialises posts to one topic and nothing else.
  */
-#[Ruleset(PostRules::class)]
+#[Ruleset(PostRules::class)] // @phpstan-ignore argument.type
 class Post extends Element
 {
     public const string STATE_LIVE = 'live';

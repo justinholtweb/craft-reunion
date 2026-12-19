@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use JustinHoltWeb\Reunion\Elements\Post;
 use JustinHoltWeb\Reunion\Elements\Topic;
+use JustinHoltWeb\Reunion\Services\Counters;
 use JustinHoltWeb\Reunion\Support\Table;
 
 /**
@@ -20,7 +21,7 @@ use JustinHoltWeb\Reunion\Support\Table;
  * guarantees), so nothing is created twice.
  *
  * Counters are unsigned and default to zero, and are only ever changed with SQL arithmetic — see
- * {@see \JustinHoltWeb\Reunion\Services\Counters}. The indexes are the ones the hot paths need: a
+ * {@see Counters}. The indexes are the ones the hot paths need: a
  * forum page reads `(forumId, isTrashed, state, stickiness, lastPostAt)`, a topic page reads
  * `(topicId, position)`, the throttle reads `(authorId, postedAt)`.
  */

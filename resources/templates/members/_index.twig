@@ -1,0 +1,112 @@
+{#
+ # Members: find a member to ban or set their trust level, the ban list, and the most active.
+ # Rendered by CpController::members(). Bans and trust post to actions/reunion/moderate/*.
+ #}
+{% import 'reunion/_partials/macros' as ui %}
+
+<div class="reunion-cp">
+    <form method="get" action="{{ cpUrl('reunion/members') }}" accept-charset="UTF-8" class="reunion-search" role="search">
+        <label for="reunion-member-q" class="visually-hidden">{{ 'Find a member by name or email'|t('reunion') }}</label>
+        <input type="search" id="reunion-member-q" name="q" value="{{ q }}" class="reunion-input" placeholder="{{ 'Find a member by name or email'|t('reunion') }}">
+        <button type="submit" class="reunion-btn">{{ 'Search'|t('reunion') }}</button>
+    </form>
+
+    {% if found is not null %}
+        <section>
+            <h2>{{ 'Results'|t('reunion') }}</h2>
+            {% if found is empty %}
+                <p class="reunion-light">{{ 'No members found.'|t('reunion') }}</p>
+            {% else %}
+                <table class="reunion-table">
+                    <thead><tr>
+                        <th scope="col">{{ 'Member'|t('reunion') }}</th>
+                        <th scope="col" class="reunion-num">{{ 'Posts'|t('reunion') }}</th>
+                        <th scope="col">{{ 'Trust'|t('reunion') }}</th>
+                        <th scope="col"><span class="visually-hidden">{{ 'Ban'|t('reunion') }}</span></th>
+                    </tr></thead>
+                    <tbody>
+                        {% for item in found %}
+                            {% set member = item.user %}
+                            <tr>
+                                <th scope="row">{{ member.username }} <span class="reunion-light">{{ member.email }}</span></th>
+                                <td class="reunion-num">{{ item.postCount|number }}</td>
+                                <td>
+                                    <div class="reunion-toolbar">
+                                        <span>{{ item.trustLabel }}</span>
+                                        {% if canSetTrust %}
+                                            {% for level in 0..3 %}
+                                                {{ ui.action(actions.trust, level, { userId: member.id, level: level }, { redirect: here, small: true }) }}
+                                            {% endfor %}
+                                            {{ ui.action(actions.trust, 'Auto'|t('reunion'), { userId: member.id, level: '' }, { redirect: here, small: true }) }}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if member.admin %}
+                                        <span class="reunion-light">{{ 'Admin'|t('reunion') }}</span>
+                                    {% elseif item.banned %}
+                                        {{ ui.action(actions.unban, 'Lift ban'|t('reunion'), { userId: member.id }, { redirect: here, small: true }) }}
+                                    {% else %}
+                                        {{ ui.action(actions.ban, 'Ban'|t('reunion'), { userId: member.id }, { redirect: here, small: true, variant: 'danger', confirm: 'Ban {name} from posting?'|t('reunion', { name: member.username }) }) }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <section>
+        <h2>{{ 'Banned'|t('reunion') }}</h2>
+        {% if bans is empty %}
+            <p class="reunion-light">{{ 'Nobody is banned.'|t('reunion') }}</p>
+        {% else %}
+            <table class="reunion-table">
+                <thead><tr>
+                    <th scope="col">{{ 'Member'|t('reunion') }}</th>
+                    <th scope="col">{{ 'Reason'|t('reunion') }}</th>
+                    <th scope="col">{{ 'Until'|t('reunion') }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ 'Lift ban'|t('reunion') }}</span></th>
+                </tr></thead>
+                <tbody>
+                    {% for ban in bans %}
+                        <tr>
+                            <th scope="row">{{ ban.username }}</th>
+                            <td>{{ ban.reason }}</td>
+                            <td>{{ ban.expiresAt ? ban.expiresAt|datetime('short') : 'Indefinitely'|t('reunion') }}</td>
+                            <td>{{ ui.action(actions.unban, 'Lift ban'|t('reunion'), { userId: ban.userId }, { redirect: 'reunion/members', small: true }) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+
+    <section>
+        <h2>{{ 'Most active'|t('reunion') }}</h2>
+        {% if top is empty %}
+            <p class="reunion-light">{{ 'Nobody has posted yet.'|t('reunion') }}</p>
+        {% else %}
+            <table class="reunion-table">
+                <thead><tr>
+                    <th scope="col">{{ 'Member'|t('reunion') }}</th>
+                    <th scope="col" class="reunion-num">{{ 'Posts'|t('reunion') }}</th>
+                    <th scope="col" class="reunion-num">{{ 'Topics'|t('reunion') }}</th>
+                    <th scope="col">{{ 'Last post'|t('reunion') }}</th>
+                </tr></thead>
+                <tbody>
+                    {% for row in top %}
+                        <tr>
+                            <th scope="row">{{ row.username }}</th>
+                            <td class="reunion-num">{{ row.postCount|number }}</td>
+                            <td class="reunion-num">{{ row.topicCount|number }}</td>
+                            <td>{{ row.lastPostAt ? row.lastPostAt|datetime('short') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+</div>

@@ -347,7 +347,7 @@ class Forums
     /** @param list<string> $uids in the new order, siblings only */
     public function reorder(array $uids): void
     {
-        foreach (array_values($uids) as $i => $uid) {
+        foreach ($uids as $i => $uid) {
             $forum = $this->getForumByUid((string) $uid);
 
             if ($forum !== null && $forum->sortOrder !== $i + 1) {
