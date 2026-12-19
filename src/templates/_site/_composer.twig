@@ -1,7 +1,0 @@
-{# The post body field. Markdown in, purified HTML out — see the hint. #}
-<div class="reunion-field{{ errors is not empty ? ' has-errors' }}">
-    <label for="reunion-body">{{ label ?? 'Message'|t('reunion') }}</label>
-    <textarea id="reunion-body" name="body" rows="{{ rows ?? 8 }}" required maxlength="{{ craft.reunion.settings.maxPostLength }}">{{ value ?? '' }}</textarea>
-    <p class="reunion-hint">{{ 'Markdown works: **bold**, *italic*, `code`, > quotes, lists and links. Mention someone with @username.'|t('reunion') }}</p>
-    {% for error in errors %}<p class="reunion-error">{{ error }}</p>{% endfor %}
-</div>

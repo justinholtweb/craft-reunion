@@ -1,7 +1,8 @@
 {
     "name": "justinholtweb/craft-reunion",
-    "description": "A discussion forum for Craft CMS 5: forums, topics and replies as Craft elements, Craft users as members, per-forum permissions, subscriptions, moderation and spam defence. The Craft answer to bbPress.",
+    "description": "A discussion forum for Craft CMS 6: forums, topics and replies as Craft elements, Craft users as members, per-forum permissions, subscriptions, moderation and spam defence. The Craft answer to bbPress.",
     "type": "craft-plugin",
+    "version": "6.0.0-beta.1",
     "homepage": "https://justinholt.com/plugins/craft-reunion",
     "keywords": [
         "craft",
@@ -13,10 +14,11 @@
         "forums",
         "community",
         "discussion",
-        "bbpress"
+        "bbpress",
+        "laravel"
     ],
     "license": "proprietary",
-    "minimum-stability": "dev",
+    "minimum-stability": "beta",
     "prefer-stable": true,
     "authors": [
         {
@@ -24,45 +26,56 @@
             "homepage": "https://justinholt.com"
         }
     ],
-    "require": {
-        "php": "^8.2",
-        "craftcms/cms": "^5.3.0"
-    },
-    "require-dev": {
-        "craftcms/ecs": "dev-main",
-        "craftcms/phpstan": "dev-main",
-        "phpstan/phpstan": "^1.12 || ^2.2"
-    },
-    "autoload": {
-        "psr-4": {
-            "justinholtweb\\reunion\\": "src/"
-        }
-    },
-    "config": {
-        "allow-plugins": {
-            "craftcms/plugin-installer": true,
-            "yiisoft/yii2-composer": true
-        },
-        "sort-packages": true
-    },
-    "scripts": {
-        "phpstan": "phpstan analyse --memory-limit=1G",
-        "ecs-check": "ecs check --ansi",
-        "ecs-fix": "ecs check --fix --ansi"
-    },
     "support": {
         "issues": "https://github.com/justinholtweb/craft-reunion/issues",
         "source": "https://github.com/justinholtweb/craft-reunion",
         "docs": "https://justinholt.com/plugins/craft-reunion/docs"
     },
+    "require": {
+        "php": "^8.5",
+        "craftcms/cms": "^6.0.0-beta.1"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.13",
+        "laravel/pint": "^1.22",
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "phpstan/phpstan": "^2.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "JustinHoltWeb\\Reunion\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "JustinHoltWeb\\Reunion\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "check-cs": "pint --test",
+        "fix-cs": "pint"
+    },
+    "config": {
+        "allow-plugins": {
+            "craftcms/plugin-installer": true,
+            "pestphp/pest-plugin": true
+        },
+        "platform": {
+            "php": "8.5"
+        },
+        "sort-packages": true
+    },
     "extra": {
         "name": "Reunion",
         "handle": "reunion",
+        "class": "JustinHoltWeb\\Reunion\\Reunion",
         "developer": "Justin Holt",
         "developerUrl": "https://justinholt.com",
         "documentationUrl": "https://justinholt.com/plugins/craft-reunion/docs",
-        "changelogUrl": "https://raw.githubusercontent.com/justinholtweb/craft-reunion/main/CHANGELOG.md",
-        "class": "justinholtweb\\reunion\\Plugin",
-        "editions": ["lite", "pro"]
+        "changelogUrl": "https://raw.githubusercontent.com/justinholtweb/craft-reunion/6.0.0/CHANGELOG.md"
     }
 }

@@ -1,4 +1,0 @@
-{% set notice = craft.app.session.getFlash('notice', null, true) %}
-{% set error = craft.app.session.getFlash('error', null, true) %}
-{% if notice %}<p class="reunion-flash reunion-flash--notice" role="status">{{ notice }}</p>{% endif %}
-{% if error %}<p class="reunion-flash reunion-flash--error" role="alert">{{ error }}</p>{% endif %}

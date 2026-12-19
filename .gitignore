@@ -2,6 +2,14 @@
 /vendor
 composer.lock
 
+# Tooling
+.phpunit.cache/
+.claude/
+.ddev/
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
+*.swp

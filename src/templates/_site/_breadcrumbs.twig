@@ -1,9 +1,0 @@
-<nav class="reunion-crumbs" aria-label="{{ 'Breadcrumbs'|t('reunion') }}">
-    <a href="{{ craft.reunion.url() }}">{{ 'Forums'|t('reunion') }}</a>
-    {% for ancestor in (forum ? forum.ancestors : []) %}
-        <span aria-hidden="true">›</span> <a href="{{ ancestor.url }}">{{ ancestor.name }}</a>
-    {% endfor %}
-    {% if forum and (includeSelf ?? true) %}
-        <span aria-hidden="true">›</span> <a href="{{ forum.url }}">{{ forum.name }}</a>
-    {% endif %}
-</nav>
