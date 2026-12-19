@@ -205,17 +205,19 @@ class Posting
             );
             $rank = [Post::STATE_LIVE => 0, Post::STATE_PENDING => 1, Post::STATE_SPAM => 2];
 
-            if ($rank[$state] > ($rank[$post->state] ?? 0)) {
-                $post->state = $state;
-
-                if ($post->position === 1 && $rank[$state] > ($rank[$topic->state] ?? 0)) {
+            // The topic carries the verdict for its opening post, which stays live inside it (as
+            // when it was first posted), so approving the topic releases the whole thing.
+            if ($post->position === 1) {
+                if ($rank[$state] > ($rank[$topic->state] ?? 0)) {
                     $topic->state = $state;
                     $topicChanged = true;
                 }
+            } elseif ($rank[$state] > ($rank[$post->state] ?? 0)) {
+                $post->state = $state;
             }
         }
 
-        $result->state = $post->state;
+        $result->state = $post->position === 1 && $topic !== null ? $topic->state : $post->state;
         $post->previousSource = $post->source;
         $post->source = $source;
         $post->editedAt = new DateTime;

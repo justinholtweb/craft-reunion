@@ -34,10 +34,15 @@ it('holds the topic when its opening post is edited into a blocked word', functi
 
     $edit = $this->reunion()->posting->editPost($w['alice'], $this->freshPost($r->post->id), 'Now about a casino', 'A clean topic');
 
-    expect($edit->state)->toBe(Post::STATE_PENDING)
+    expect($edit->state)->toBe(Topic::STATE_PENDING)
         ->and($this->topicRow($r->topic->id)['state'])->toBe(Topic::STATE_PENDING)
+        ->and($this->postRow($r->post->id)['state'])->toBe(Post::STATE_LIVE)
         ->and((int) $this->forumRow($w['general']->id)['topicCount'])->toBe(0);
+    $this->assertCountersAgree();
 
+    // Approving the topic publishes it whole: the opening post was never held on its own.
+    $this->reunion()->moderation->setTopicState($this->freshTopic($r->topic->id), Topic::STATE_LIVE, $w['admin']);
+    expect(Post::find()->topicId($r->topic->id)->visibleTo($w['bob'])->count())->toBe(1);
     $this->assertCountersAgree();
 });
 
