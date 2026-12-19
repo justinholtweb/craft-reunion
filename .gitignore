@@ -5,3 +5,4 @@ composer.lock
 # OS / editor cruft
 .DS_Store
 Thumbs.db
+promos/fonts.css

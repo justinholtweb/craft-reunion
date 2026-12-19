@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Reunion">
+  <!--
+    Control panel nav icon. Craft paints this as a flat silhouette in currentColor, so it is the
+    same mark with the tile stripped and scaled up to fill the box: at the ~16px the nav renders,
+    the tile's margin is wasted width. The interlock gaps are real geometry, which is why the two
+    rings still read as linked in one flat colour.
+  -->
+  <g fill="#ffffff" transform="translate(-19.87 -19.76) scale(1.3974)">
+    <path d="M50 17.35Q51.34 25.06 59.05 26.4Q51.34 27.74 50 35.45Q48.66 27.74 40.95 26.4Q48.66 25.06 50 17.35Z"/>
+    <path d="M48.97 43.04A21.5 21.5 0 1 0 54.67 48.54A14.9 14.9 0 0 0 50.72 52.34A16.1 16.1 0 1 1 45.02 46.95A22.7 22.7 0 0 1 48.97 43.04Z"/>
+    <path d="M51.03 78.96A21.5 21.5 0 1 0 45.33 73.46A14.9 14.9 0 0 0 49.28 69.66A16.1 16.1 0 1 1 54.98 75.05A22.7 22.7 0 0 1 51.03 78.96Z"/>
+  </g>
+</svg>
