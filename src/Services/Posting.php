@@ -187,6 +187,35 @@ class Posting
             return $result;
         }
 
+        // An edit goes through the content checks too, or a member could post something harmless,
+        // wait for it to be approved, and then edit the spam in. Stricter only: an edit never
+        // releases a held post.
+        $topic = $result->topic;
+        $forum = $topic?->getForum();
+        $topicChanged = false;
+
+        if ($forum !== null && ! $plugin->access->canModerate($forum, $user)) {
+            [$state] = $plugin->spam->verdict(
+                $user,
+                $forum,
+                (string) ($title ?? ($post->position === 1 ? $topic?->title : '')),
+                $source,
+                $post->position === 1 ? Spam::KIND_TOPIC : Spam::KIND_REPLY,
+                (int) $post->id,
+            );
+            $rank = [Post::STATE_LIVE => 0, Post::STATE_PENDING => 1, Post::STATE_SPAM => 2];
+
+            if (($rank[$state] ?? 0) > ($rank[$post->state] ?? 0)) {
+                $post->state = $state;
+
+                if ($post->position === 1 && $topic !== null && ($rank[$state] ?? 0) > ($rank[$topic->state] ?? 0)) {
+                    $topic->state = $state;
+                    $topicChanged = true;
+                }
+            }
+        }
+
+        $result->state = $post->state;
         $post->previousSource = $post->source;
         $post->source = $source;
         $post->editedAt = new DateTime;
@@ -195,13 +224,20 @@ class Posting
         $post->editReason = $reason;
 
         try {
-            DB::transaction(function () use ($post, $isFirst, $title, $result): void {
+            DB::transaction(function () use ($post, $isFirst, $title, $result, $topicChanged): void {
                 $this->save($post);
 
-                if ($isFirst && $result->topic !== null && $title !== $result->topic->title) {
-                    $result->topic->title = $title;
-                    $result->topic->slug = null;
-                    $this->save($result->topic);
+                $topic = $result->topic;
+
+                if ($isFirst && $topic !== null && $title !== $topic->title) {
+                    $topic->title = $title;
+                    $topic->slug = null;
+                    $topicChanged = true;
+                }
+
+                // The title changed, or the verdict held the opening post and its topic with it.
+                if ($topic !== null && $topicChanged) {
+                    $this->save($topic);
                 }
             });
         } catch (Throwable $e) {

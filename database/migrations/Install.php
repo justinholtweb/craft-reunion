@@ -78,7 +78,8 @@ class Install extends Migration
             $t->integer('acceptedPostId')->nullable();
             $t->integer('mergedIntoId')->nullable();
             $t->dateTime('postedAt');
-            $t->index(['forumId', 'isTrashed', 'state', 'stickiness', 'lastPostAt']);
+            // Named: the generated name is past MySQL's 64-character limit.
+            $t->index(['forumId', 'isTrashed', 'state', 'stickiness', 'lastPostAt'], 'reunion_topics_forum_page_idx');
             $t->index(['forumId', 'lastPostAt']);
             $t->index(['authorId', 'postedAt']);
             $t->index(['lastPostAt']);

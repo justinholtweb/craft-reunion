@@ -147,9 +147,13 @@ class Spam
     /**
      * What to do with content that was let in: `live`, `pending` or `spam`, and why.
      *
+     * For an edit (`$editingPostId`), only what the content says counts — duplicates (of other
+     * posts), blocked words, the link cap, Akismet and listeners. The approval modes are about the
+     * member, and already had their say when the post first went up.
+     *
      * @return array{0: string, 1: ?string}
      */
-    public function verdict(User $user, Forum $forum, string $title, string $source, string $kind): array
+    public function verdict(User $user, Forum $forum, string $title, string $source, string $kind, ?int $editingPostId = null): array
     {
         $plugin = Reunion::getInstance();
         $settings = $plugin->getSettings();
@@ -165,6 +169,7 @@ class Spam
         $recent = DB::table(Table::POSTS)
             ->where('authorId', $user->id)
             ->where('postedAt', '>=', Query::prepareDateForDb(new DateTime()->modify('-10 minutes')))
+            ->when($editingPostId !== null, fn ($q) => $q->where('id', '!=', $editingPostId))
             ->pluck('source');
 
         foreach ($recent as $previous) {
@@ -193,7 +198,7 @@ class Spam
         }
 
         // Approval modes.
-        if ($state === Post::STATE_LIVE) {
+        if ($state === Post::STATE_LIVE && $editingPostId === null) {
             $trust = $plugin->members->trustLevel($user);
             $mode = $settings->getModerationMode();
 
